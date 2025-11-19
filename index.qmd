@@ -18,6 +18,7 @@ format:
     toc: true
     toc-depth: 3
     number-sections: false
+format-links: [docx, pptx]
 
 execute:
   echo: false
@@ -72,6 +73,16 @@ invisible(lapply(pkgs, function(p) library(p, character.only = TRUE)))
 # ----------------- Helpers ------------------
 
 `%||%` <- function(x, y) if (is.null(x) || length(x) == 0) y else x
+
+theme_epidash <- function(base_size = 13) {
+  ggplot2::theme_minimal(base_size = base_size) +
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(face = "bold", size = base_size + 2),
+      axis.title = ggplot2::element_text(face = "bold"),
+      legend.title = ggplot2::element_text(face = "bold"),
+      panel.grid.minor = ggplot2::element_blank()
+    )
+}
 
 # ----------------- Folders ------------------
 
@@ -673,12 +684,19 @@ title = md("**Indicateurs globaux - USIN, annee d analyse**"),
 subtitle = "Admissions, mortalite et jours-patient"
 ) %>%
 tab_options(
-table.font.size = px(14),
-data_row.padding = px(6),
-table.width = pct(80)
+  table.font.size = px(14),
+  data_row.padding = px(6),
+  table.width = pct(80)
 )
 
 ```
+
+::: callout-note
+**Comment lire ces indicateurs ?**  
+* Les **admissions** et **décès** sont des sommes simples sur la période d'analyse.  
+* Le **taux de mortalité (%)** est calculé comme `(décès ÷ sorties analysables) × 100`. Il ne tient compte que des sorties dont l'issue est connue.  
+* Le **total des jours-patient** additionne chaque durée de séjour (`date_sortie - date_admission + 1`). Une valeur élevée traduit une pression d'occupation importante.
+:::
 
 ## 4.3. Analyses mensuelles
 
@@ -752,7 +770,7 @@ title = "Admissions et deces - par mois",
 x = "Mois",
 y = "Admissions"
 ) +
-theme_minimal(base_size = 13) +
+theme_epidash() +
 theme(
 plot.title = element_text(face = "bold", size = 15),
 axis.text.x = element_text(size = 12, face = "bold"),
@@ -812,7 +830,7 @@ x = "Mois",
 y = "Nombre",
 color = "Indicateur"
 ) +
-theme_minimal(base_size = 13) +
+theme_epidash() +
 theme(
 plot.title = element_text(face = "bold", size = 15),
 axis.text.x = element_text(size = 12, face = "bold"),
@@ -848,7 +866,7 @@ title = "Taux de mortalite (%) - par mois",
 y = "Mortalite (%)",
 x = NULL
 ) +
-theme_minimal(base_size = 13) +
+theme_epidash() +
 theme(
 plot.title = element_text(size = 15, face = "bold"),
 axis.text.x = element_text(size = 12, face = "bold"),
@@ -951,13 +969,12 @@ ggplot(weekly_activity, aes(x = semaine_lab)) +
     y = "Admissions"
   ) +
 
-  theme_minimal(base_size = 13) +
+  theme_epidash() +
   theme(
     plot.title = element_text(size = 15, face = "bold"),
     axis.text.x = element_text(size = 10, angle = 45, hjust = 1),
     axis.title.y.right = element_text(color = "red", face = "bold")
   )
-
 
 ```
 
@@ -1018,7 +1035,7 @@ ggplot(weekly_long_exits, aes(
     color = "Indicateur"
   ) +
 
-  theme_minimal(base_size = 13) +
+  theme_epidash() +
   theme(
     plot.title = element_text(size = 15, face = "bold"),
     axis.text.x = element_text(size = 10, angle = 45, hjust = 1),
@@ -1068,7 +1085,7 @@ ggplot(weekly_activity, aes(
     y = "Mortalite (%)"
   ) +
 
-  theme_minimal(base_size = 13) +
+  theme_epidash() +
   theme(
     plot.title = element_text(size = 15, face = "bold"),
     axis.text.x = element_text(size = 10, angle = 45, hjust = 1)
@@ -1145,7 +1162,7 @@ ggplot(sex_summary, aes(x = sexe_final, y = mortality_pc, fill = sexe_final)) +
     x = "Sexe",
     y = "Mortalite (%)"
   ) +
-  theme_minimal(base_size = 13) +
+  theme_epidash() +
   theme(legend.position = "none")
 
 ```
@@ -1225,7 +1242,7 @@ ggplot(weight_summary, aes(
     x = "Categorie de poids",
     y = "Mortalite (%)"
   ) +
-  theme_minimal(base_size = 12) +
+  theme_epidash(base_size = 12) +
   theme(legend.position = "none",
         axis.text.x = element_text(angle = 30, hjust = 1))
 
@@ -1278,7 +1295,7 @@ ggplot(cross_summary,
     y = "Mortalite (%)",
     fill = "Sexe"
   ) +
-  theme_minimal(base_size = 12) +
+  theme_epidash(base_size = 12) +
   theme(axis.text.x = element_text(angle = 30, hjust = 1))
 
 
@@ -1327,7 +1344,7 @@ ggplot(los_df, aes(x = los)) +
     x = "Jours de séjour",
     y = "Fréquence"
   ) +
-  theme_minimal(base_size = 13) +
+  theme_epidash() +
   theme(
     plot.title = element_text(face = "bold", size = 15)
   )
@@ -1371,7 +1388,7 @@ ggplot(heat_week, aes(
     y = "Categorie de poids",
     fill = "N"
   ) +
-  theme_minimal(base_size = 12) +
+  theme_epidash(base_size = 12) +
   theme(
     axis.text.x = element_text(angle = 45, hjust = 1),
     plot.title = element_text(face = "bold", size = 14)
@@ -1467,7 +1484,7 @@ bcc_df %>%
     x = "Sexe",
     y = "Nombre de cas"
   ) +
-  theme_minimal(base_size = 13) +
+  theme_epidash() +
   theme(
     plot.title = element_text(face = "bold", size = 15),
     axis.text.x = element_text(size = 12, face = "bold")
@@ -1497,7 +1514,7 @@ bcc_df %>%
     x = "Categorie de poids",
     y = "Nombre de cas"
   ) +
-  theme_minimal(base_size = 12) +
+  theme_epidash(base_size = 12) +
   theme(axis.text.x = element_text(angle = 25, hjust = 1))
 	
 
@@ -1568,7 +1585,7 @@ ggplot(epi_daily, aes(x = date_admission, y = n)) +
     x = "Date d'admission",
     y = "Nombre de cas"
   ) +
-  theme_minimal(base_size = 13) +
+  theme_epidash() +
   theme(
     axis.text.x = element_text(angle = 45, hjust = 1)
   )
@@ -1605,75 +1622,11 @@ ggplot(epi_weekly, aes(x = semaine, y = n)) +
     x = "Semaine ISO",
     y = "Nombre de cas"
   ) +
-  theme_minimal(base_size = 13)
+  theme_epidash()
 
 ```
 
-
-### 5.3.3. Courbe épidémique hebdomadaire lissée
-
-```{r}
-#| label: 5_3_epi_curve_weekly_smoothed
-#| fig-width: 10
-#| fig-height: 4.8
-
-library(dplyr)
-library(ggplot2)
-library(ggrepel)
-
-# Prepare weekly counts
-
-epi_weekly <- bcc_df %>%
-count(semaine) %>%
-arrange(semaine)
-
-ggplot(epi_weekly, aes(x = semaine, y = n)) +
-
-# --- POINTS ---
-
-geom_point(size = 3, color = "#1B9E77") +
-
-# --- LABELS ABOVE POINTS ---
-
-geom_text(
-aes(label = n),
-vjust = -0.6,
-size = 3.5,
-fontface = "bold",
-color = "#1B9E77"
-) +
-
-# --- SMOOTH CURVE ---
-
-geom_smooth(
-method = "loess",
-se = FALSE,
-linewidth = 1.3,
-color = "#D95F02"
-) +
-
-# --- X AXIS: SHOW ALL WEEKS ---
-
-scale_x_continuous(
-breaks = epi_weekly$semaine
-) +
-
-labs(
-title = "Courbe epidemique hebdomadaire lisse (cas BCC)",
-x = "Semaine ISO",
-y = "Nombre de cas"
-) +
-
-theme_minimal(base_size = 13) +
-theme(
-axis.text.x = element_text(angle = 45, hjust = 1, size = 10),
-plot.title = element_text(size = 15, face = "bold")
-)
-
-```
-
-
-### 5.3.4. Courbe épidémique hebdomadaire par sexe
+### 5.3.3. Courbe épidémique hebdomadaire par sexe
 
 ```{r}
 #| label: 5_3_epi_curve_weekly_by_sex_stacked
@@ -1755,7 +1708,7 @@ x = "Semaine ISO",
 y = "Nombre de cas"
 ) +
 
-theme_minimal(base_size = 13) +
+theme_epidash() +
 theme(
 legend.position = "bottom",
 legend.title = element_text(face = "bold"),
@@ -1763,9 +1716,7 @@ axis.text.x = element_text(size = 11, face = "bold"),
 plot.title = element_text(size = 15, face = "bold")
 )
 
-
 ```
-
 
 ### 5.3.5. Courbe épidémique hebdomadaire par catégorie de poids
 
@@ -1870,7 +1821,7 @@ x = "Semaine ISO",
 y = "Nombre de cas"
 ) +
 
-theme_minimal(base_size = 13) +
+theme_epidash() +
 theme(
 legend.position = "bottom",
 legend.title = element_text(face = "bold"),
@@ -1908,10 +1859,9 @@ title = "Courbe epidemique cumulee (cas BCC)",
 x = "Semaine ISO",
 y = "Cas cumules"
 ) +
-theme_minimal(base_size = 13)
+theme_epidash()
 
 ```
-
 
 # 6. Indicateurs de frequence
 
@@ -1942,6 +1892,7 @@ mois_lab         = factor(mois, levels = 1:12, labels = mois_fr)
 arrange(mois)
 
 ```
+
 ## 6.1. Indicateurs mensuels de frequence
 ### 6.1.1. Tableau mensuel des indicateurs de frequence
 
@@ -1985,12 +1936,19 @@ footnote = "Taux d incidence : cas BCC pour 1000 jours-patient, mesure la vitess
 locations = cells_column_labels(columns = inc_rate_1000_pd)
 ) %>%
 tab_footnote(
-footnote = "Interpretation : taux d attaque eleve = forte proportion parmi les admissions ; taux d incidence eleve = transmission active ou exposition elevee.",
-locations = cells_title(groups = "title")
+  footnote = "Interpretation : taux d attaque eleve = forte proportion parmi les admissions ; taux d incidence eleve = transmission active ou exposition elevee.",
+  locations = cells_title(groups = "title")
 )
 
 
 ```
+
+::: callout-tip
+**Formules appliquees**  
+* `Taux d'attaque (%) = (Cas BCC du mois ÷ Admissions du mois) × 100`. Cette proportion mesure le poids des cas parmi les nouveau-nés admis.  
+* `Incidence (pour 1000 JP) = (Cas BCC du mois ÷ Jours-patient du mois) × 1000`. L'indicateur renseigne sur la vitesse d'apparition des infections en tenant compte de l'exposition cumulée.  
+Une divergence entre les deux signale soit un afflux de cas, soit des séjours plus longs (et donc plus d'exposition).
+:::
 
 ### 6.1.2. Graphique mensuel du taux d'attaque
 
@@ -2016,7 +1974,7 @@ title = "Taux d attaque mensuel (cas BCC)",
 x = "Mois",
 y = "Taux d attaque (%)"
 ) +
-theme_minimal(base_size = 13)
+theme_epidash()
 
 ```
 
@@ -2040,11 +1998,9 @@ title = "Incidence mensuelle (pour 1000 jours-patient)",
 x = "Mois",
 y = "Taux d incidence (pour 1000 JP)"
 ) +
-theme_minimal(base_size = 13)
+theme_epidash()
 
 ```
-
-
 
 ### 6.2. Indicateurs hebdomadaires de frequence
 
@@ -2068,7 +2024,6 @@ inc_rate_1000_pd = round(1000 * bcc_cases / patient_days, 2)
 arrange(semaine)
 
 ```
-
 
 ### 6.2.1. Tableau hebdomadaire des indicateurs de frequence
 ```{r}
@@ -2098,11 +2053,17 @@ tab_header(
 title = md("**Indicateurs de frequence - Analyse hebdomadaire**")
 ) %>%
 tab_options(
-table.font.size = px(13),
-data_row.padding = px(5)
+  table.font.size = px(13),
+  data_row.padding = px(5)
 )
 
 ```
+
+::: callout-tip
+**Lecture hebdomadaire**  
+Les mêmes formules que ci-dessus sont appliquées à chaque semaine ISO.  
+Comparer deux semaines successives permet de distinguer : (1) une hausse réelle des cas (taux d'attaque en hausse) et (2) une intensification de l'exposition (incidence). L'association des deux confirme un épisode épidémique actif.
+:::
 
 ### 6.2.2. Graphique hebdomadaire du taux d'attaque
 ```{r}
@@ -2124,7 +2085,7 @@ title = "Taux d attaque hebdomadaire (cas BCC)",
 x = "Semaine ISO",
 y = "Taux d attaque (%)"
 ) +
-theme_minimal(base_size = 13)
+theme_epidash()
 
 ```
 
@@ -2148,7 +2109,7 @@ title = "Incidence hebdomadaire (pour 1000 jours-patient)",
 x = "Semaine ISO",
 y = "Taux d incidence (pour 1000 JP)"
 ) +
-theme_minimal(base_size = 13)
+theme_epidash()
 
 ```
 
@@ -2191,51 +2152,10 @@ title = "Superposition mensuelle : activite globale vs cas BCC",
 x = "Mois",
 y = "Echelle normalisee (0-100)"
 ) +
-theme_minimal(base_size = 13)
+theme_epidash()
 
 
 ```
-
-### 7.1.2. Taux d’attaque (%) et incidence (pour 1000 JP) – mensuel
-
-```{r}
-#| label: 7A_2_attack_incidence_monthly
-#| fig-width: 10
-#| fig-height: 5.4
-
-ggplot(monthly_freq, aes(x = mois_lab)) +
-
-# Attack rate
-
-geom_line(aes(y = attack_rate_pc), color = "#1B9E77", linewidth = 1.3) +
-geom_point(aes(y = attack_rate_pc), color = "#1B9E77", size = 3) +
-geom_text(
-aes(y = attack_rate_pc, label = sprintf("%.1f%%", attack_rate_pc)),
-color = "#1B9E77", vjust = 1.5, fontface = "bold", size = 3.3
-) +
-
-# Incidence (scaled by *5)
-
-geom_line(aes(y = inc_rate_1000_pd * 5), color = "#D95F02", linewidth = 1.3) +
-geom_point(aes(y = inc_rate_1000_pd * 5), color = "#D95F02", size = 3) +
-geom_text(
-aes(y = inc_rate_1000_pd * 5, label = inc_rate_1000_pd),
-color = "#D95F02", vjust = -0.7, fontface = "bold", size = 3.3
-) +
-
-scale_y_continuous(
-name = "Taux d'attaque (%)",
-sec.axis = sec_axis(~ . / 5, name = "Incidence (pour 1000 JP)")
-) +
-
-labs(
-title = "Evolution mensuelle : taux d attaque et incidence",
-x = "Mois"
-) +
-theme_minimal(base_size = 13)
-
-```
-
 
 ## 7.2. Analyses temporelle (hebdomadaire)
 ### 7.2.1. Superposition activité globale vs cas BCC (hebdomadaire)
@@ -2271,47 +2191,9 @@ title = "Superposition hebdomadaire : activite globale vs cas BCC",
 x = "Semaine ISO",
 y = "Echelle normalisee (0-100)"
 ) +
-theme_minimal(base_size = 13)
+theme_epidash()
 
 ```
-
-### 7.2.2. Taux d’attaque (%) et incidence (pour 1000 JP) – hebdomadaire
-```{r}
-#| label: 7B_1_superposition_weekly1
-#| fig-width: 12
-#| fig-height: 5.4
-
-df_super_w <- weekly_freq %>%
-mutate(
-admissions_scaled = admissions / max(admissions) * 100,
-bcc_scaled        = bcc_cases / max(bcc_cases) * 100
-)
-
-ggplot(df_super_w, aes(x = semaine)) +
-
-geom_line(aes(y = admissions_scaled), color = "#1B9E77", linewidth = 1.3) +
-geom_point(aes(y = admissions_scaled), color = "#1B9E77", size = 3) +
-geom_text(
-aes(y = admissions_scaled, label = admissions),
-color = "#1B9E77", vjust = 1.5, fontface = "bold", size = 3.3
-) +
-
-geom_line(aes(y = bcc_scaled), color = "#D95F02", linewidth = 1.3) +
-geom_point(aes(y = bcc_scaled), color = "#D95F02", size = 3) +
-geom_text(
-aes(y = bcc_scaled, label = bcc_cases),
-color = "#D95F02", vjust = -0.7, fontface = "bold", size = 3.3
-) +
-
-labs(
-title = "Superposition hebdomadaire : activite globale vs cas BCC",
-x = "Semaine ISO",
-y = "Echelle normalisee (0-100)"
-) +
-theme_minimal(base_size = 13)
-
-```
-
 
 # 8. COMPARAISON CAS BCC VS NON-CAS
 ```{r}
@@ -2330,7 +2212,7 @@ library(gt)
 annee_cible <- 2025   # <---- You can update this dynamically if needed
 
 neonat_comp <- neonat_final %>%
-  filter(annee == annee_cible) %>%           # <-- FIX: Keep only 2025 cohort
+  filter(annee == annee_cible) %>%
   mutate(
     groupe = if_else(bcc_case_final == 1, "Cas BCC", "Non-cas"),
     groupe = factor(groupe, levels = c("Non-cas", "Cas BCC")),
@@ -2388,7 +2270,6 @@ tab_options(table.font.size = px(14))
 
 ```
 
-
 ## 8.2. Comparaison du sexe
 ### 8.2.1. Distribution par sexe — Tableau
 
@@ -2434,7 +2315,7 @@ title = "Distribution du sexe (proportions)",
 x = "",
 y = "Proportion (%)"
 ) +
-theme_minimal(base_size = 13) +
+theme_epidash() +
 theme(legend.position = "bottom")
 
 ```
@@ -2461,7 +2342,6 @@ cols_align("center")
 
 ```
 
-
 ## 8.4. Comparaison du LOS (duree de sejour)
 ### 8.4.1. Tableau statistique LOS
 
@@ -2486,6 +2366,13 @@ cols_align("center")
 
 ```
 
+::: callout-note
+**Lecture rapide**
+* **Médiane (IQR)** : durée typique de séjour ; 50 % des patients se situent dans l'intervalle `[médiane - IQR/2 ; médiane + IQR/2]`.
+* **Moyenne (Écart-type)** : utile pour suivre l'évolution globale des durées lorsque la distribution est moins asymétrique.
+* Des médianes allongées chez les cas BCC signalent soit des complications, soit des contraintes organisationnelles.
+:::
+
 ### 8.4.2. Boxplot LOS
 
 ```{r}
@@ -2501,7 +2388,7 @@ title = "LOS (duree de sejour) : comparaison",
 x = "",
 y = "Jours de sejour"
 ) +
-theme_minimal(base_size = 13)
+theme_epidash()
 
 ```
 
@@ -2556,7 +2443,7 @@ ggplot(mort_plot_df, aes(x = groupe, y = mortality_pc, fill = groupe)) +
     fill = ""
   ) +
 
-  theme_minimal(base_size = 13) +
+  theme_epidash() +
   theme(
     plot.title = element_text(face = "bold", size = 15),
     axis.text.x = element_text(size = 12, face = "bold"),
@@ -2564,7 +2451,6 @@ ggplot(mort_plot_df, aes(x = groupe, y = mortality_pc, fill = groupe)) +
   )
 
 ```
-
 
 # 9. Synthese clinique et interpretation
 
@@ -2624,8 +2510,3 @@ Cette hypothese doit orienter les actions prioritaires :
 L’episode BCC observe en USIN correspond a **un pic epidemyque concentre en octobre**, probablement lie a **une source environnementale**, dans un contexte de **charge d’activite elevee**.  
 Les issues cliniques ont ete **particulierement graves chez les enfants tres premature's**, refletant leur vulnerabilite.  
 La surveillance automatisee et les analyses presentes permettent de guider les mesures correctives et de prevenir des episodes similaires.
-
-
-
-
-
