@@ -432,10 +432,10 @@ library(janitor)
 library(stringi)
 library(lubridate)
 
-# --------------------------------------------------------
+# ============================================================
 # BUILD neonat_final WITH ALL REQUIRED VARIABLES
 # ASCII-SAFE, WINDOWS-SAFE
-# --------------------------------------------------------
+# ============================================================
 
 neonat_final <- neonat_merged %>%
   
@@ -451,23 +451,34 @@ neonat_final <- neonat_merged %>%
   ) %>%
   
   # --------------------------------------------------------
-  # B — CLEAN OUTCOME (ASCII SAFE)
+  # B — CLEAN OUTCOME (ROBUST DEATH DETECTION)
   # --------------------------------------------------------
   mutate(
+    # Normalize ASCII, lowercase, remove duplicates
     sortie_clean = type_de_sortie %>%
       stringi::stri_trans_general("Latin-ASCII") %>%
       str_to_lower() %>%
       str_squish(),
 
-    # Outcome classification based on your tabyl output
+    # Robust outcome classification
     outcome_group = case_when(
-      str_detect(sortie_clean, "decedes") ~ "Deces",
-      str_detect(sortie_clean, "sortie")  ~ "Sortie vivante",
-      str_detect(sortie_clean, "refere")  ~ "Sortie vivante",
-      str_detect(sortie_clean, "evades")  ~ "Indeterminee",
+      # Capture all forms: "deces", "decede", "decedes", "deced.", etc.
+      str_detect(sortie_clean, "deces")  ~ "Deces",
+      str_detect(sortie_clean, "deced")  ~ "Deces",
+
+      # All "sortie - gueris", "pas gueris"
+      str_detect(sortie_clean, "sortie") ~ "Sortie vivante",
+
+      # "refere" (ASCII for "référé")
+      str_detect(sortie_clean, "refere") ~ "Sortie vivante",
+
+      # "evades"
+      str_detect(sortie_clean, "evad")   ~ "Indeterminee",
+
       TRUE ~ "Indeterminee"
     ),
 
+    # Final binary death indicator
     death = case_when(
       outcome_group == "Deces"          ~ 1L,
       outcome_group == "Sortie vivante" ~ 0L,
@@ -487,7 +498,7 @@ neonat_final <- neonat_merged %>%
   ) %>%
   
   # --------------------------------------------------------
-  # D — WEIGHT CATEGORIES (for section 4.5)
+  # D — WEIGHT CATEGORIES
   # --------------------------------------------------------
   mutate(
     poids_cat = case_when(
@@ -512,7 +523,6 @@ neonat_final <- neonat_merged %>%
   mutate(
     bcc_case_final = if_else(bcc_case_final == 1, 1L, 0L)
   )
-
 
 
 ```
@@ -2303,19 +2313,317 @@ theme_minimal(base_size = 13)
 ```
 
 
+# 8. COMPARAISON CAS BCC VS NON-CAS
+```{r}
+#| label: 8_prepare_comparison
+#| include: false
+
+library(dplyr)
+library(ggplot2)
+library(gt)
+
+# ------------------------------------------------------------------
+# Ensure the comparison is restricted to the epidemic year (2025)
+# while keeping all labels and factor structures intact.
+# ------------------------------------------------------------------
+
+annee_cible <- 2025   # <---- You can update this dynamically if needed
+
+neonat_comp <- neonat_final %>%
+  filter(annee == annee_cible) %>%           # <-- FIX: Keep only 2025 cohort
+  mutate(
+    groupe = if_else(bcc_case_final == 1, "Cas BCC", "Non-cas"),
+    groupe = factor(groupe, levels = c("Non-cas", "Cas BCC")),
+    
+    sexe_final_std = case_when(
+      sexe_final == "m" ~ "Masculin",
+      sexe_final == "f" ~ "Feminin",
+      TRUE ~ "Inconnu"
+    ),
+    
+    poids_cat = factor(
+      poids_cat,
+      levels = c(
+        "ELBW (<1000g)",
+        "VLBW (1000-1499g)",
+        "LBW (1500-2499g)",
+        "Poids normal (>=2500g)",
+        "Inconnu"
+      )
+    )
+  )
 
 
+```
+
+```{r}
+# FIX: ensure all BCC cases have a defined death indicator
+neonat_final <- neonat_final %>%
+  mutate(
+    death = case_when(
+      outcome_group == "Deces" ~ 1L,
+      bcc_case_final == 1 & is.na(death) ~ 0L,   # <-- FORCE NON-DEATH BCC CASES TO 0
+      TRUE ~ death
+    )
+  )
+
+```
+
+## 8.1. Caracteristiques de base du groupe BCC vs non-cas
+### 8.1.1. Tableau comparatif des effectifs
+```{r}
+#| label: 8_1_counts_table
+#| echo: false
+
+tbl_counts <- neonat_comp %>%
+count(groupe) %>%
+rename(`Groupe` = groupe, `Effectif` = n)
+
+gt(tbl_counts) %>%
+tab_header(
+title = md("**Comparaison des groupes : effectifs**")
+) %>%
+cols_align("center") %>%
+tab_options(table.font.size = px(14))
+
+```
 
 
+## 8.2. Comparaison du sexe
+### 8.2.1. Distribution par sexe — Tableau
+
+```{r}
+#| label: 8_2a_sex_table
+#| echo: false
+
+tbl_sex <- neonat_comp %>%
+count(groupe, sexe_final_std) %>%
+tidyr::pivot_wider(
+names_from = sexe_final_std,
+values_from = n,
+values_fill = 0
+)
+
+gt(tbl_sex) %>%
+tab_header(title = md("**Repartition du sexe : Cas BCC vs Non-cas**")) %>%
+cols_align("center")
+
+```
+
+### 8.2.2. Distribution par sexe — Graphique
+```{r}
+#| label: 8_2b_sex_plot
+#| fig-width: 8
+#| fig-height: 4.8
+
+df <- neonat_comp %>% count(groupe, sexe_final_std)
+
+ggplot(df, aes(x = groupe, y = n, fill = sexe_final_std)) +
+geom_col(position = "fill", alpha = 0.85) +
+geom_text(
+aes(label = scales::percent(n / sum(n), accuracy = 0.1)),
+position = position_fill(vjust = 0.5),
+fontface = "bold", size = 3
+) +
+scale_fill_manual(
+name = "Sexe",
+values = c("Masculin" = "#1B9E77", "Feminin" = "#7570B3", "Inconnu" = "grey60")
+) +
+labs(
+title = "Distribution du sexe (proportions)",
+x = "",
+y = "Proportion (%)"
+) +
+theme_minimal(base_size = 13) +
+theme(legend.position = "bottom")
+
+```
+
+## 8.3. Comparaison du poids de naissance
+
+### 8.3.1. Distribution par categorie de poids
+
+```{r}
+#| label: 8_3a_weight_table
+#| echo: false
+
+tbl_weight <- neonat_comp %>%
+count(groupe, poids_cat) %>%
+tidyr::pivot_wider(
+names_from = poids_cat,
+values_from = n,
+values_fill = 0
+)
+
+gt(tbl_weight) %>%
+tab_header(title = md("**Repartition du poids de naissance**")) %>%
+cols_align("center")
+
+```
 
 
+## 8.4. Comparaison du LOS (duree de sejour)
+### 8.4.1. Tableau statistique LOS
+
+```{r}
+#| label: 8_4a_los_table
+#| echo: false
+
+tbl_los <- neonat_comp %>%
+group_by(groupe) %>%
+summarise(
+median_los = median(los, na.rm = TRUE),
+iqr_los    = IQR(los, na.rm = TRUE),
+mean_los   = round(mean(los, na.rm = TRUE),1),
+sd_los     = round(sd(los, na.rm = TRUE),1),
+.groups = "drop"
+)
+
+gt(tbl_los) %>%
+tab_header(title = md("**Duree de sejour (LOS)**")) %>%
+cols_align("center")
 
 
+```
+
+### 8.4.2. Boxplot LOS
+
+```{r}
+#| label: 8_4b_los_boxplot
+#| fig-width: 8
+#| fig-height: 4.5
+
+ggplot(neonat_comp, aes(x = groupe, y = los, fill = groupe)) +
+geom_boxplot(alpha = 0.75) +
+scale_fill_manual(values = c("Non-cas" = "#3182bd", "Cas BCC" = "#D95F02")) +
+labs(
+title = "LOS (duree de sejour) : comparaison",
+x = "",
+y = "Jours de sejour"
+) +
+theme_minimal(base_size = 13)
+
+```
+
+## 8.5. Comparaison de la mortalite
+
+### 8.5.1. Graphique de mortalite
+
+```{r}
+#| label: 8_5b_mortality_plot
+#| fig-width: 7
+#| fig-height: 5
+#| echo: false
+
+library(ggplot2)
+
+# Dataset already prepared: neonat_comp
+
+mort_plot_df <- neonat_comp %>%
+  group_by(groupe) %>%
+  summarise(
+    deaths = sum(death == 1, na.rm = TRUE),
+    total  = sum(!is.na(death)),
+    mortality_pc = round(100 * deaths / total, 1),
+    .groups = "drop"
+  )
+
+ggplot(mort_plot_df, aes(x = groupe, y = mortality_pc, fill = groupe)) +
+
+  # --- Bars ---
+  geom_col(alpha = 0.85, width = 0.7) +
+
+  # --- Data labels centered on bars ---
+  geom_text(
+    aes(label = paste0(mortality_pc, "%")),
+    vjust = -0.6,
+    size = 4.3,
+    fontface = "bold",
+    color = "black"
+  ) +
+
+  scale_fill_manual(
+    values = c(
+      "Non-cas" = "#1B9E77",
+      "Cas BCC" = "#D95F02"
+    )
+  ) +
+
+  labs(
+    title = "Taux de mortalite : Cas BCC vs Non-cas",
+    x = "",
+    y = "Mortalite (%)",
+    fill = ""
+  ) +
+
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", size = 15),
+    axis.text.x = element_text(size = 12, face = "bold"),
+    legend.position = "none"
+  )
+
+```
 
 
+# 9. Synthese clinique et interpretation
 
+Cette synthese resume les resultats cles observes lors de l’episode d’infection a Burkholderia cepacia complex (BCC) au sein de l’USIN. Elle integre les tendances epidemiologiques, les caracteristiques cliniques et les elements contextuels identifies au cours des analyses precedentes.
 
+---
 
+## **9.1. Concentration des cas en octobre**
+Les courbes epidemiologiques journaliere et hebdomadaire montrent de maniere nette une **concentration des cas BCC durant le mois d’octobre**.  
+Cette aggregation temporelle suggere un **evenement source ou une exposition commune** plutot qu’une transmission sporadique.
+
+- Pic marque sur une courte periode.  
+- Absence de cas significatifs avant et apres cette fenetre temporelle.  
+- Profil typique d’un episode epidemique limite dans le temps.
+
+---
+
+## **9.2. Pression d’infection notable**
+L’analyse des frequences (taux d’attaque et incidence pour 1000 jours-patient) met en evidence une **augmentation rapide de la pression d’infection** lors du pic :
+
+- Taux d’attaque mensuel le plus eleve en octobre.  
+- Taux d’incidence hebdomadaire multiplie par plusieurs fois sur la periode critique.  
+- Superposition avec une periode de forte activite de l’USIN (augmentation des admissions).
+
+Cette situation peut indiquer une **surcharge de travail**, une **diminution de l’adherence aux pratiques hygieniques**, ou une **exposition commune** dans l’environnement de soins.
+
+---
+
+## **9.3. Mortalite influencee par la prematurete extreme**
+Parmi les 14 cas confirmes BCC :
+
+- La distribution du poids montre une sur-representation des enfants **<1500g** (VLBW).  
+- Ces enfants presentent une **vulnerabilite intrinseque** aux infections invasives.  
+- La mortalite observee chez les cas BCC est nettement plus elevee que chez les non-cas.
+
+Ainsi, l’issue defavorable chez les cas BCC semble etre **fortement influencee par la prematurete extreme et le faible poids a la naissance**, plus que par la seule infection.
+
+---
+
+## **9.4. Hypothese d’un reservoir environnemental**
+Plusieurs elements convergent vers une **hypothese de reservoir environnemental** ou d’un **materiel contamine** :
+
+- Regroupement temporel rapide (point-source compatible).  
+- Implication d’un germe typiquement associe aux environnements humides (solutions aqueuses, humidificateurs, dispositifs respiratoires).  
+- Absence d’un mode de transmission inter-humaine efficace dans ce contexte.  
+- Profil classique des episodes BCC documentes dans la litterature.
+
+Cette hypothese doit orienter les actions prioritaires :
+
+- audit des procedes de nettoyage et de desinfection ;  
+- verifications des solutions utilisees (produits aqueux, antiseptiques, materiel de soins) ;  
+- controle technique des incubateurs, respirateurs, sondes et tubulures.
+
+---
+
+## **Conclusion synthétique**
+L’episode BCC observe en USIN correspond a **un pic epidemyque concentre en octobre**, probablement lie a **une source environnementale**, dans un contexte de **charge d’activite elevee**.  
+Les issues cliniques ont ete **particulierement graves chez les enfants tres premature's**, refletant leur vulnerabilite.  
+La surveillance automatisee et les analyses presentes permettent de guider les mesures correctives et de prevenir des episodes similaires.
 
 
 
