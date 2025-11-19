@@ -1605,28 +1605,60 @@ ggplot(epi_weekly, aes(x = semaine, y = n)) +
 ```{r}
 #| label: 5_3_epi_curve_weekly_smoothed
 #| fig-width: 10
-#| fig-height: 4.5
+#| fig-height: 4.8
 
-# Reuse epi_weekly or rebuild safely
+library(dplyr)
+library(ggplot2)
+library(ggrepel)
+
+# Prepare weekly counts
 
 epi_weekly <- bcc_df %>%
 count(semaine) %>%
 arrange(semaine)
 
 ggplot(epi_weekly, aes(x = semaine, y = n)) +
+
+# --- POINTS ---
+
 geom_point(size = 3, color = "#1B9E77") +
+
+# --- LABELS ABOVE POINTS ---
+
+geom_text(
+aes(label = n),
+vjust = -0.6,
+size = 3.5,
+fontface = "bold",
+color = "#1B9E77"
+) +
+
+# --- SMOOTH CURVE ---
+
 geom_smooth(
 method = "loess",
 se = FALSE,
 linewidth = 1.3,
 color = "#D95F02"
 ) +
+
+# --- X AXIS: SHOW ALL WEEKS ---
+
+scale_x_continuous(
+breaks = epi_weekly$semaine
+) +
+
 labs(
 title = "Courbe epidemique hebdomadaire lisse (cas BCC)",
 x = "Semaine ISO",
 y = "Nombre de cas"
 ) +
-theme_minimal(base_size = 13)
+
+theme_minimal(base_size = 13) +
+theme(
+axis.text.x = element_text(angle = 45, hjust = 1, size = 10),
+plot.title = element_text(size = 15, face = "bold")
+)
 
 ```
 
@@ -1837,6 +1869,279 @@ plot.title = element_text(size = 15, face = "bold")
 )
 
 ```
+
+### 5.3.6. Courbe épidémique cumulée
+
+```{r}
+#| label: 5_3_epi_curve_cumulative
+#| fig-width: 10
+#| fig-height: 4.5
+
+epi_cum <- bcc_df %>%
+count(semaine) %>%
+arrange(semaine) %>%
+mutate(cumul = cumsum(n))
+
+ggplot(epi_cum, aes(x = semaine, y = cumul)) +
+geom_line(color = "#D95F02", linewidth = 1.3) +
+geom_point(size = 3, color = "#D95F02") +
+ggrepel::geom_text_repel(
+aes(label = cumul),
+size = 3.4,
+fontface = "bold",
+nudge_y = 0.6,
+min.segment.length = 0,
+max.overlaps = Inf
+) +
+labs(
+title = "Courbe epidemique cumulee (cas BCC)",
+x = "Semaine ISO",
+y = "Cas cumules"
+) +
+theme_minimal(base_size = 13)
+
+```
+
+
+# 6. Indicateurs de frequence
+
+```{r}
+#| label: 6_prepare_frequency_monthly
+#| include: false
+
+library(dplyr)
+library(lubridate)
+library(gt)
+
+# Monthly aggregation
+
+monthly_freq <- neonat_year %>%
+group_by(mois) %>%
+summarise(
+admissions   = n(),
+deaths       = sum(death == 1, na.rm = TRUE),
+patient_days = sum(los, na.rm = TRUE),
+bcc_cases    = sum(bcc_case_final == 1, na.rm = TRUE),
+.groups = "drop"
+) %>%
+mutate(
+attack_rate_pc   = round(100 * bcc_cases / admissions, 1),
+inc_rate_1000_pd = round(1000 * bcc_cases / patient_days, 2),
+mois_lab         = factor(mois, levels = 1:12, labels = mois_fr)
+) %>%
+arrange(mois)
+
+```
+## 6.1. Indicateurs mensuels de frequence
+### 6.1.1. Tableau mensuel des indicateurs de frequence
+
+```{r}
+#| label: 6_table_frequency_monthly
+#| echo: false
+
+gt(monthly_freq) %>%
+cols_label(
+mois_lab         = "Mois",
+admissions       = "Admissions",
+deaths           = "Deces",
+patient_days     = "Jours-patient",
+bcc_cases        = "Cas BCC",
+attack_rate_pc   = "Taux d attaque (%)",
+inc_rate_1000_pd = "Incidence (pour 1000 JP)"
+) %>%
+fmt_number(
+columns = c(admissions, deaths, patient_days, bcc_cases),
+decimals = 0,
+sep_mark = " "
+) %>%
+fmt_number(
+columns = c(attack_rate_pc, inc_rate_1000_pd),
+decimals = 1
+) %>%
+cols_align(align = "center") %>%
+tab_header(
+title = md("**Indicateurs de frequence - Analyse mensuelle**")
+) %>%
+tab_options(
+table.font.size = px(13),
+data_row.padding = px(5)
+) %>%
+tab_footnote(
+footnote = "Taux d attaque : pourcentage des admissions du mois qui sont des cas BCC.",
+locations = cells_column_labels(columns = attack_rate_pc)
+) %>%
+tab_footnote(
+footnote = "Taux d incidence : cas BCC pour 1000 jours-patient, mesure la vitesse d apparition des cas.",
+locations = cells_column_labels(columns = inc_rate_1000_pd)
+) %>%
+tab_footnote(
+footnote = "Interpretation : taux d attaque eleve = forte proportion parmi les admissions ; taux d incidence eleve = transmission active ou exposition elevee.",
+locations = cells_title(groups = "title")
+)
+
+
+```
+
+### 6.1.2. Graphique mensuel du taux d'attaque
+
+```{r}
+#| label: 6_plot_attack_rate_monthly
+#| fig-width: 9
+#| fig-height: 4.8
+
+library(ggplot2)
+library(ggrepel)
+
+ggplot(monthly_freq, aes(x = mois_lab, y = attack_rate_pc)) +
+geom_line(color = "#1B9E77", linewidth = 1.3, group = 1) +
+geom_point(size = 3, color = "#1B9E77") +
+geom_text(
+aes(label = sprintf("%.1f%%", attack_rate_pc)),
+vjust = -0.6,
+fontface = "bold",
+size = 3.6
+) +
+labs(
+title = "Taux d attaque mensuel (cas BCC)",
+x = "Mois",
+y = "Taux d attaque (%)"
+) +
+theme_minimal(base_size = 13)
+
+```
+
+### 6.1.3. Graphique mensuel du taux d'incidence
+```{r}
+#| label: 6_plot_incidence_monthly
+#| fig-width: 9
+#| fig-height: 4.8
+
+ggplot(monthly_freq, aes(x = mois_lab, y = inc_rate_1000_pd)) +
+geom_line(color = "#D95F02", linewidth = 1.3, group = 1) +
+geom_point(size = 3, color = "#D95F02") +
+geom_text(
+aes(label = inc_rate_1000_pd),
+vjust = -0.6,
+fontface = "bold",
+size = 3.6
+) +
+labs(
+title = "Incidence mensuelle (pour 1000 jours-patient)",
+x = "Mois",
+y = "Taux d incidence (pour 1000 JP)"
+) +
+theme_minimal(base_size = 13)
+
+```
+
+
+
+### 6.2. Indicateurs hebdomadaires de frequence
+
+```{r}
+#| label: 6_prepare_frequency_weekly
+#| include: false
+
+weekly_freq <- neonat_year %>%
+group_by(semaine) %>%
+summarise(
+admissions   = n(),
+deaths       = sum(death == 1, na.rm = TRUE),
+patient_days = sum(los, na.rm = TRUE),
+bcc_cases    = sum(bcc_case_final == 1, na.rm = TRUE),
+.groups = "drop"
+) %>%
+mutate(
+attack_rate_pc   = round(100 * bcc_cases / admissions, 1),
+inc_rate_1000_pd = round(1000 * bcc_cases / patient_days, 2)
+) %>%
+arrange(semaine)
+
+```
+
+
+### 6.2.1. Tableau hebdomadaire des indicateurs de frequence
+```{r}
+#| label: 6_table_frequency_weekly
+#| echo: false
+
+gt(weekly_freq) %>%
+cols_label(
+semaine          = "Semaine ISO",
+admissions       = "Admissions",
+deaths           = "Deces",
+patient_days     = "Jours-patient",
+bcc_cases        = "Cas BCC",
+attack_rate_pc   = "Taux d attaque (%)",
+inc_rate_1000_pd = "Incidence (pour 1000 JP)"
+) %>%
+fmt_number(
+columns = c(admissions, deaths, patient_days, bcc_cases),
+decimals = 0
+) %>%
+fmt_number(
+columns = c(attack_rate_pc, inc_rate_1000_pd),
+decimals = 1
+) %>%
+cols_align(align = "center") %>%
+tab_header(
+title = md("**Indicateurs de frequence - Analyse hebdomadaire**")
+) %>%
+tab_options(
+table.font.size = px(13),
+data_row.padding = px(5)
+)
+
+```
+
+### 6.2.2. Graphique hebdomadaire du taux d'attaque
+```{r}
+#| label: 6_plot_attack_rate_weekly
+#| fig-width: 12
+#| fig-height: 4.8
+
+ggplot(weekly_freq, aes(x = semaine, y = attack_rate_pc)) +
+geom_line(color = "#1B9E77", linewidth = 1.3) +
+geom_point(size = 3, color = "#1B9E77") +
+geom_text(
+aes(label = sprintf("%.1f%%", attack_rate_pc)),
+vjust = -0.6,
+fontface = "bold",
+size = 3.4
+) +
+labs(
+title = "Taux d attaque hebdomadaire (cas BCC)",
+x = "Semaine ISO",
+y = "Taux d attaque (%)"
+) +
+theme_minimal(base_size = 13)
+
+```
+
+### 6.2.3. Graphique hebdomadaire du taux d'incidence
+```{r}
+#| label: 6_plot_incidence_weekly
+#| fig-width: 10
+#| fig-height: 4.8
+
+ggplot(weekly_freq, aes(x = semaine, y = inc_rate_1000_pd)) +
+geom_line(color = "#D95F02", linewidth = 1.3) +
+geom_point(size = 3, color = "#D95F02") +
+geom_text(
+aes(label = inc_rate_1000_pd),
+vjust = -0.6,
+fontface = "bold",
+size = 3.4
+) +
+labs(
+title = "Incidence hebdomadaire (pour 1000 jours-patient)",
+x = "Semaine ISO",
+y = "Taux d incidence (pour 1000 JP)"
+) +
+theme_minimal(base_size = 13)
+
+```
+
 
 
 
