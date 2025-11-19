@@ -2142,6 +2142,180 @@ theme_minimal(base_size = 13)
 
 ```
 
+# 7. Analyses temporelles
+## 7.1. Analyses temporelle (mensuel)
+### 7.1.1. Superposition activité globale vs cas BCC (mensuel)
+```{r}
+#| label: 7A_1_superposition_monthly
+#| fig-width: 10
+#| fig-height: 5.4
+
+df_super_m <- monthly_freq %>%
+mutate(
+admissions_scaled = admissions / max(admissions) * 100,
+bcc_scaled        = bcc_cases / max(bcc_cases) * 100
+)
+
+ggplot(df_super_m, aes(x = mois_lab)) +
+
+# Admissions (scaled)
+
+geom_line(aes(y = admissions_scaled), color = "#1B9E77", linewidth = 1.4) +
+geom_point(aes(y = admissions_scaled), color = "#1B9E77", size = 3) +
+geom_text(
+aes(y = admissions_scaled, label = admissions),
+color = "#1B9E77", vjust = 1.5, fontface = "bold", size = 3.4
+) +
+
+# BCC cases (scaled)
+
+geom_line(aes(y = bcc_scaled), color = "#D95F02", linewidth = 1.4) +
+geom_point(aes(y = bcc_scaled), color = "#D95F02", size = 3) +
+geom_text(
+aes(y = bcc_scaled, label = bcc_cases),
+color = "#D95F02", vjust = -0.8, fontface = "bold", size = 3.4
+) +
+
+labs(
+title = "Superposition mensuelle : activite globale vs cas BCC",
+x = "Mois",
+y = "Echelle normalisee (0-100)"
+) +
+theme_minimal(base_size = 13)
+
+
+```
+
+### 7.1.2. Taux d’attaque (%) et incidence (pour 1000 JP) – mensuel
+
+```{r}
+#| label: 7A_2_attack_incidence_monthly
+#| fig-width: 10
+#| fig-height: 5.4
+
+ggplot(monthly_freq, aes(x = mois_lab)) +
+
+# Attack rate
+
+geom_line(aes(y = attack_rate_pc), color = "#1B9E77", linewidth = 1.3) +
+geom_point(aes(y = attack_rate_pc), color = "#1B9E77", size = 3) +
+geom_text(
+aes(y = attack_rate_pc, label = sprintf("%.1f%%", attack_rate_pc)),
+color = "#1B9E77", vjust = 1.5, fontface = "bold", size = 3.3
+) +
+
+# Incidence (scaled by *5)
+
+geom_line(aes(y = inc_rate_1000_pd * 5), color = "#D95F02", linewidth = 1.3) +
+geom_point(aes(y = inc_rate_1000_pd * 5), color = "#D95F02", size = 3) +
+geom_text(
+aes(y = inc_rate_1000_pd * 5, label = inc_rate_1000_pd),
+color = "#D95F02", vjust = -0.7, fontface = "bold", size = 3.3
+) +
+
+scale_y_continuous(
+name = "Taux d'attaque (%)",
+sec.axis = sec_axis(~ . / 5, name = "Incidence (pour 1000 JP)")
+) +
+
+labs(
+title = "Evolution mensuelle : taux d attaque et incidence",
+x = "Mois"
+) +
+theme_minimal(base_size = 13)
+
+```
+
+
+## 7.2. Analyses temporelle (hebdomadaire)
+### 7.2.1. Superposition activité globale vs cas BCC (hebdomadaire)
+```{r}
+#| label: 7B_1_superposition_weekly2
+#| fig-width: 12
+#| fig-height: 5.4
+
+df_super_w <- weekly_freq %>%
+mutate(
+admissions_scaled = admissions / max(admissions) * 100,
+bcc_scaled        = bcc_cases / max(bcc_cases) * 100
+)
+
+ggplot(df_super_w, aes(x = semaine)) +
+
+geom_line(aes(y = admissions_scaled), color = "#1B9E77", linewidth = 1.3) +
+geom_point(aes(y = admissions_scaled), color = "#1B9E77", size = 3) +
+geom_text(
+aes(y = admissions_scaled, label = admissions),
+color = "#1B9E77", vjust = 1.5, fontface = "bold", size = 3.3
+) +
+
+geom_line(aes(y = bcc_scaled), color = "#D95F02", linewidth = 1.3) +
+geom_point(aes(y = bcc_scaled), color = "#D95F02", size = 3) +
+geom_text(
+aes(y = bcc_scaled, label = bcc_cases),
+color = "#D95F02", vjust = -0.7, fontface = "bold", size = 3.3
+) +
+
+labs(
+title = "Superposition hebdomadaire : activite globale vs cas BCC",
+x = "Semaine ISO",
+y = "Echelle normalisee (0-100)"
+) +
+theme_minimal(base_size = 13)
+
+```
+
+### 7.2.2. Taux d’attaque (%) et incidence (pour 1000 JP) – hebdomadaire
+```{r}
+#| label: 7B_1_superposition_weekly1
+#| fig-width: 12
+#| fig-height: 5.4
+
+df_super_w <- weekly_freq %>%
+mutate(
+admissions_scaled = admissions / max(admissions) * 100,
+bcc_scaled        = bcc_cases / max(bcc_cases) * 100
+)
+
+ggplot(df_super_w, aes(x = semaine)) +
+
+geom_line(aes(y = admissions_scaled), color = "#1B9E77", linewidth = 1.3) +
+geom_point(aes(y = admissions_scaled), color = "#1B9E77", size = 3) +
+geom_text(
+aes(y = admissions_scaled, label = admissions),
+color = "#1B9E77", vjust = 1.5, fontface = "bold", size = 3.3
+) +
+
+geom_line(aes(y = bcc_scaled), color = "#D95F02", linewidth = 1.3) +
+geom_point(aes(y = bcc_scaled), color = "#D95F02", size = 3) +
+geom_text(
+aes(y = bcc_scaled, label = bcc_cases),
+color = "#D95F02", vjust = -0.7, fontface = "bold", size = 3.3
+) +
+
+labs(
+title = "Superposition hebdomadaire : activite globale vs cas BCC",
+x = "Semaine ISO",
+y = "Echelle normalisee (0-100)"
+) +
+theme_minimal(base_size = 13)
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
