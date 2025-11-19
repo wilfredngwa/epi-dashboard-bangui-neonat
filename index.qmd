@@ -1439,8 +1439,8 @@ bcc_df %>%
   geom_col(alpha = 0.80) +
   geom_text(
     aes(label = n),
-    vjust = -0.6,
-    size = 4,
+    vjust = 1.0,
+    size = 6,
     fontface = "bold",
     color = "black"
   ) +
@@ -1478,8 +1478,8 @@ bcc_df %>%
   geom_col(alpha = 0.8) +
   geom_text(
     aes(label = n),
-    vjust = -0.5,
-    size = 3.8,
+    vjust = 1.0,
+    size = 6,
     fontface = "bold"
   ) +
   labs(
@@ -1598,3 +1598,247 @@ ggplot(epi_weekly, aes(x = semaine, y = n)) +
   theme_minimal(base_size = 13)
 
 ```
+
+
+### 5.3.3. Courbe épidémique hebdomadaire lissée
+
+```{r}
+#| label: 5_3_epi_curve_weekly_smoothed
+#| fig-width: 10
+#| fig-height: 4.5
+
+# Reuse epi_weekly or rebuild safely
+
+epi_weekly <- bcc_df %>%
+count(semaine) %>%
+arrange(semaine)
+
+ggplot(epi_weekly, aes(x = semaine, y = n)) +
+geom_point(size = 3, color = "#1B9E77") +
+geom_smooth(
+method = "loess",
+se = FALSE,
+linewidth = 1.3,
+color = "#D95F02"
+) +
+labs(
+title = "Courbe epidemique hebdomadaire lisse (cas BCC)",
+x = "Semaine ISO",
+y = "Nombre de cas"
+) +
+theme_minimal(base_size = 13)
+
+```
+
+
+### 5.3.4. Courbe épidémique hebdomadaire par sexe
+
+```{r}
+#| label: 5_3_epi_curve_weekly_by_sex_stacked
+#| fig-width: 10
+#| fig-height: 5.2
+
+library(dplyr)
+library(ggplot2)
+library(ggrepel)
+
+# Weekly counts by sex
+
+epi_weekly_sex <- bcc_df %>%
+count(semaine, sexe_final_std)
+
+# Total weekly
+
+epi_tot <- epi_weekly_sex %>%
+group_by(semaine) %>%
+summarise(total = sum(n), .groups = "drop")
+
+ggplot(epi_weekly_sex, aes(x = semaine, y = n, fill = sexe_final_std)) +
+
+# --- STACKED BARS ---
+
+geom_col(alpha = 0.85, width = 0.85) +
+
+# --- LABELS INSIDE EACH BAR ---
+
+geom_text(
+aes(label = n),
+position = position_stack(vjust = 0.5),
+color = "black",
+fontface = "bold",
+size = 3.3
+) +
+
+# --- TOTAL LINE (NO INHERITANCE OF aes) ---
+
+geom_line(
+data = epi_tot,
+aes(x = semaine, y = total, group = 1),
+inherit.aes = FALSE,
+color = "#D95F02",
+linewidth = 1.2
+) +
+geom_point(
+data = epi_tot,
+aes(x = semaine, y = total),
+inherit.aes = FALSE,
+color = "#D95F02",
+size = 3
+) +
+
+# --- TOTAL LABELS ---
+
+geom_text(
+data = epi_tot,
+aes(x = semaine, y = total, label = total),
+inherit.aes = FALSE,
+color = "#D95F02",
+fontface = "bold",
+vjust = -0.6,
+size = 3.5
+) +
+
+scale_fill_manual(
+name = "Sexe",
+values = c(
+"Masculin" = "#1B9E77",
+"Feminin"  = "#7570B3",
+"Inconnu"  = "grey60"
+)
+) +
+
+labs(
+title = "Courbe epidemique hebdomadaire par sexe (cas BCC)",
+x = "Semaine ISO",
+y = "Nombre de cas"
+) +
+
+theme_minimal(base_size = 13) +
+theme(
+legend.position = "bottom",
+legend.title = element_text(face = "bold"),
+axis.text.x = element_text(size = 11, face = "bold"),
+plot.title = element_text(size = 15, face = "bold")
+)
+
+
+```
+
+
+### 5.3.5. Courbe épidémique hebdomadaire par catégorie de poids
+
+```{r}
+#| label: 5_3_epi_curve_weekly_by_weight_stacked
+#| fig-width: 11
+#| fig-height: 5.5
+
+library(dplyr)
+library(ggplot2)
+
+# Weekly counts by weight category
+
+epi_weekly_weight <- bcc_df %>%
+count(semaine, poids_cat)
+
+# Total weekly counts
+
+epi_tot_w <- epi_weekly_weight %>%
+group_by(semaine) %>%
+summarise(total = sum(n), .groups = "drop")
+
+# Ensure weight categories appear in logical order
+
+epi_weekly_weight <- epi_weekly_weight %>%
+mutate(
+poids_cat = factor(
+poids_cat,
+levels = c(
+"ELBW (<1000g)",
+"VLBW (1000-1499g)",
+"LBW (1500-2499g)",
+"Poids normal (>=2500g)",
+"Inconnu"
+)
+)
+)
+
+ggplot(epi_weekly_weight,
+aes(x = semaine, y = n, fill = poids_cat)) +
+
+# --- STACKED BARS ---
+
+geom_col(alpha = 0.85, width = 0.85) +
+
+# --- CENTERED LABELS ---
+
+geom_text(
+aes(label = n),
+position = position_stack(vjust = 0.5),
+color = "black",
+size = 3.2,
+fontface = "bold"
+) +
+
+# --- TOTAL LINE (NO INHERITANCE) ---
+
+geom_line(
+data = epi_tot_w,
+aes(x = semaine, y = total, group = 1),
+inherit.aes = FALSE,
+color = "#D95F02",
+linewidth = 1.2
+) +
+
+# --- TOTAL POINTS ---
+
+geom_point(
+data = epi_tot_w,
+aes(x = semaine, y = total),
+inherit.aes = FALSE,
+color = "#D95F02",
+size = 3
+) +
+
+# --- TOTAL LABELS ABOVE LINE ---
+
+geom_text(
+data = epi_tot_w,
+aes(x = semaine, y = total, label = total),
+inherit.aes = FALSE,
+color = "#D95F02",
+fontface = "bold",
+vjust = -0.6,
+size = 3.5
+) +
+
+scale_fill_manual(
+name = "Categorie de poids",
+values = c(
+"ELBW (<1000g)"          = "#1b9e77",
+"VLBW (1000-1499g)"      = "#d95f02",
+"LBW (1500-2499g)"       = "#7570b3",
+"Poids normal (>=2500g)" = "#e7298a",
+"Inconnu"                = "grey60"
+)
+) +
+
+labs(
+title = "Courbe epidemique hebdomadaire par categorie de poids (cas BCC)",
+x = "Semaine ISO",
+y = "Nombre de cas"
+) +
+
+theme_minimal(base_size = 13) +
+theme(
+legend.position = "bottom",
+legend.title = element_text(face = "bold"),
+axis.text.x = element_text(size = 11, face = "bold"),
+plot.title = element_text(size = 15, face = "bold")
+)
+
+```
+
+
+
+
+
