@@ -1,0 +1,1600 @@
+---
+title: "Surveillance des infections BCC en USIN - Rapport automatise"
+author: "Wilfred NGWA"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+encoding: UTF-8
+
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: false
+    theme: readable
+  docx:
+    toc: true
+    toc-depth: 3
+    number-sections: false
+  pptx:
+    toc: true
+    toc-depth: 3
+    number-sections: false
+
+execute:
+  echo: false
+  warning: false
+  message: false
+
+editor: visual
+lang: fr
+---
+
+```{r setup, include=FALSE}
+Sys.setenv(LANG = "en")
+```
+
+```{r}
+#| label: load_packages
+#| include: false
+
+# ----------------- Packages -----------------
+
+pkgs <- c(
+"dplyr",
+"tidyr",
+"lubridate",
+"readxl",
+"janitor",
+"ggplot2",
+"scales",
+"gt",
+"flextable",
+"glue",
+"forcats",
+"stringr",
+"ggrepel",
+"sf"
+)
+
+missing_pkgs <- pkgs[!vapply(
+pkgs,
+function(p) isTRUE(requireNamespace(p, quietly = TRUE)),
+logical(1)
+)]
+
+if (length(missing_pkgs)) {
+install.packages(missing_pkgs)
+}
+
+suppressPackageStartupMessages(
+invisible(lapply(pkgs, function(p) library(p, character.only = TRUE)))
+)
+
+# ----------------- Helpers ------------------
+
+`%||%` <- function(x, y) if (is.null(x) || length(x) == 0) y else x
+
+# ----------------- Folders ------------------
+
+PATH_DATA_RAW   <- "data/raw"
+PATH_DATA_CLEAN <- "data/cleaned"
+
+# Month labels (ASCII only)
+
+mois_fr <- c(
+"Jan", "Fev", "Mar", "Avr", "Mai", "Juin",
+"Juil", "Aout", "Sep", "Oct", "Nov", "Dec"
+)
+
+# Locale (best effort, will fail silently if not available)
+
+try(Sys.setlocale("LC_TIME", "French"), silent = TRUE)
+
+
+```
+
+```{r}
+#| label: load_raw_data
+#| include: false
+
+# Safe loader function (returns empty tibble + warning if missing)
+
+load_raw_safe <- function(path) {
+if (file.exists(path)) {
+readxl::read_excel(path) %>% janitor::clean_names()
+} else {
+warning("Fichier RAW manquant: ", path)
+tibble::tibble()
+}
+}
+
+# Load neonatal admission and hemo datasets
+
+neonat_raw <- load_raw_safe(file.path(PATH_DATA_RAW, "neonat.xlsx"))
+hemo_raw   <- load_raw_safe(file.path(PATH_DATA_RAW, "hemo_neonat.xlsx"))
+
+list(
+n_neonat = nrow(neonat_raw),
+n_hemo   = nrow(hemo_raw)
+)
+
+
+```
+
+```{r}
+#| label: clean_data
+#| include: false
+
+# ================================================================
+#   FINAL PIPELINE - CLEAN + MERGE + TRUE 14 BCC IDENTIFICATION
+# ================================================================
+
+library(dplyr)
+library(stringr)
+library(stringi)
+library(lubridate)
+library(janitor)
+library(writexl)
+library(purrr)
+library(digest)
+
+if (!dir.exists(PATH_DATA_CLEAN)) dir.create(PATH_DATA_CLEAN, recursive = TRUE)
+
+# ------------------------------------------------------------
+# 1. HELPERS
+# ------------------------------------------------------------
+
+clean_id <- function(x) {
+  x %>%
+    as.character() %>% 
+    str_trim() %>%
+    str_to_lower() %>% 
+    str_replace_all("[[:punct:]]", "") %>% 
+    str_replace_all("\\s+", "") %>%      # FIXED: valid R escape
+    stringi::stri_trans_general("Latin-ASCII")
+}
+
+clean_date <- function(x) suppressWarnings(as_date(x))
+
+# ------------------------------------------------------------
+# 2. CLEAN NEONAT
+# ------------------------------------------------------------
+
+neonat_clean <- neonat_raw %>%
+  clean_names() %>%
+  mutate(
+    id_patient      = clean_id(patient_id),
+    date_admission  = clean_date(date_dadmission),
+    date_sortie     = clean_date(date_de_sortie),
+    date_sortie     = if_else(is.na(date_sortie), Sys.Date(), date_sortie),
+    los             = pmax(as.numeric(date_sortie - date_admission) + 1, 1),
+    mois            = month(date_admission),
+    annee           = year(date_admission),
+    poids_naissance = poids_de_lenfant_en_grammes,
+    sexe_clean      = str_to_lower(sexe)
+  ) %>%
+  filter(!is.na(id_patient))
+
+write_xlsx(neonat_clean, file.path(PATH_DATA_CLEAN, "neonat_clean.xlsx"))
+
+# ------------------------------------------------------------
+# 3. CLEAN HEMO
+# ------------------------------------------------------------
+
+hemo_clean <- hemo_raw %>%
+  clean_names() %>%
+  mutate(
+    id_patient          = clean_id(patient_id),
+    date_prelevement    = clean_date(date_result),
+    date_admission_hemo = clean_date(date_dadmission_neonat),
+    sexe_hemo           = str_to_lower(sexe_f_m),
+    poids_hemo          = poids_naissance_grs,
+    pathogen_1          = str_squish(str_to_lower(pathogen_1)),
+    pathogen_2          = str_squish(str_to_lower(pathogen_2)),
+    resultats           = str_squish(str_to_lower(resultats))
+  ) %>%
+  filter(id_patient != "")
+
+write_xlsx(hemo_clean, file.path(PATH_DATA_CLEAN, "hemo_clean.xlsx"))
+
+# ------------------------------------------------------------
+# 4. TRUE BCC CASES (exact 14 patients)
+# ------------------------------------------------------------
+
+bcc_patterns <- c("burkholderia", "cepacia", "bcc")
+
+hemo_bcc <- hemo_clean %>%
+  filter(
+    purrr::map_lgl(
+      paste(pathogen_1, pathogen_2, resultats),
+      ~ any(str_detect(., bcc_patterns))
+    )
+  ) %>%
+  group_by(id_patient) %>%
+  slice_min(date_prelevement, n = 1) %>%
+  ungroup() %>%
+  mutate(bcc_case = 1L)
+
+true_bcc_ids <- unique(hemo_bcc$id_patient)
+
+write_xlsx(hemo_bcc, file.path(PATH_DATA_CLEAN, "hemo_bcc.xlsx"))
+
+# ------------------------------------------------------------
+# 5. PREPARE MERGE
+# ------------------------------------------------------------
+
+hemo_unique <- hemo_clean %>%
+  group_by(id_patient) %>%
+  slice_min(date_prelevement, n = 1) %>%
+  ungroup()
+
+hemo_only <- hemo_unique %>%
+  filter(!id_patient %in% neonat_clean$id_patient) %>%
+  mutate(
+    neonat_available = 0L,
+    hemo_available   = 1L,
+    date_admission   = date_admission_hemo,
+    date_sortie      = NA,
+    los              = NA_real_,
+    mois             = month(date_admission),
+    annee            = year(date_admission),
+    sexe_clean       = sexe_hemo,
+    poids_naissance  = poids_hemo
+  )
+
+# ------------------------------------------------------------
+# 6. MERGE NEONAT + HEMO-ONLY
+# ------------------------------------------------------------
+
+neonat_with_hemo <- neonat_clean %>%
+  left_join(hemo_unique, by = "id_patient") %>%
+  mutate(
+    neonat_available = 1L,
+    hemo_available   = if_else(!is.na(date_prelevement), 1L, 0L)
+  )
+
+neonat_full <- bind_rows(neonat_with_hemo, hemo_only)
+
+# ------------------------------------------------------------
+# 7. MATCH EACH BCC ID TO CORRECT NEONAT EPISODE
+# ------------------------------------------------------------
+
+neonat_bcc_episode <- neonat_clean %>%
+  inner_join(
+    hemo_bcc %>% select(id_patient, date_prelevement),
+    by = "id_patient"
+  ) %>%
+  mutate(
+    diff_days = abs(as.numeric(date_admission - date_prelevement))
+  ) %>%
+  group_by(id_patient) %>%
+  slice_min(diff_days, n = 1) %>%
+  ungroup() %>%
+  select(id_patient, date_admission)
+
+hemo_only_ids <- setdiff(true_bcc_ids, neonat_clean$id_patient)
+
+# ------------------------------------------------------------
+# 8. FINAL BCC ASSIGNMENT (ONLY TRUE 14 CASES)
+# ------------------------------------------------------------
+
+neonat_merged <- neonat_full %>%
+  mutate(
+    bcc_case_final = case_when(
+      id_patient %in% neonat_bcc_episode$id_patient &
+        date_admission %in% neonat_bcc_episode$date_admission ~ 1L,
+      id_patient %in% hemo_only_ids ~ 1L,
+      TRUE ~ 0L
+    )
+  )
+
+write_xlsx(neonat_merged, file.path(PATH_DATA_CLEAN, "neonat_merged.xlsx"))
+
+
+
+```
+
+```{r}
+#| label: data_validation
+#| include: false
+
+cat("============================================================\n")
+cat("                  VALIDATION AFTER MERGE                    \n")
+cat("============================================================\n\n")
+
+neonat_final <- neonat_merged
+
+true_detected <- neonat_final %>%
+filter(bcc_case_final == 1) %>%
+distinct(id_patient)
+
+cat("Expected TRUE BCC cases: 14\n")
+cat("Detected TRUE BCC IDs : ", nrow(true_detected), "\n\n")
+
+cat("---- TRUE BCC IDs ----\n")
+print(true_detected)
+cat("\n")
+
+cat("Match with hemo_bcc (should be 14): ",
+sum(true_detected$id_patient %in% hemo_bcc$id_patient),
+"\n\n")
+
+cat("---- Preview of TRUE BCC episodes ----\n")
+print(
+neonat_final %>%
+filter(bcc_case_final == 1) %>%
+select(id_patient, date_admission, date_prelevement) %>%
+arrange(id_patient)
+)
+
+cat("\n============================================================\n")
+cat("                    END VALIDATION                          \n")
+cat("============================================================\n")
+
+
+```
+
+# 1. Contexte
+
+L’Unité de Soins Intensifs Néonatals (USIN) de Bangui accueille chaque année plusieurs centaines de nouveau-nés présentant des pathologies diverses, notamment des infections néonatales précoces et tardives, des complications de prématurité et des détresses respiratoires.
+
+Depuis plusieurs mois, l’USIN utilise un système renforcé de surveillance microbiologique pour détecter rapidement les infections associées aux soins, incluant un registre dédié aux hémocultures (hemo_neonat.xlsx) en parallèle de la base d’admissions néonatales (neonat.xlsx).
+
+À partir du **28 septembre 2025**, un signal inhabituel a été détecté : plusieurs hémocultures positives à *Burkholderia cepacia complex* (BCC), un pathogène opportuniste fréquemment associé à des épidémies en milieu hospitalier, notamment en présence d’un réservoir environnemental (solutions aqueuses, dispositifs respiratoires, eau, matériel de soins).
+
+Ce rapport vise à documenter de manière rigoureuse l’épisode, décrire l’activité de l’USIN en 2025, estimer les indicateurs clés (taux d’attaque, incidence pour 1 000 jours-patient), et comparer les cas BCC aux non-cas afin de guider les mesures de prévention et de contrôle des infections.
+
+# 2. Objectifs de l'analyse
+
+## 2.1 Objectif général
+
+Documenter et analyser l'épisode **BCC** survenu à l'USIN de Bangui à partir du **28 septembre 2025**, en s'appuyant sur un système intégré de surveillance clinique et microbiologique.
+
+## 2.2 Objectifs spécifiques
+
+-   Décrire l'activité globale de l'USIN en 2025 (admissions, décès, jours-patient).
+-   Identifier et caractériser les cas confirmés d'infection ou colonisation à BCC.
+-   Comparer les nouveau-nés BCC aux non-cas en termes de caractéristiques cliniques et issues.
+-   Estimer les indicateurs de fréquence (taux d'attaque mensuels, incidence pour 1 000 jours-patient).
+-   Analyser la dynamique temporelle des cas BCC (courbe épidémique).
+-   Évaluer la mortalité spécifique et la durée d'hospitalisation.
+-   Produire un rapport automatisé reproductible sous forme de **Quarto (R)**.
+
+------------------------------------------------------------------------
+
+# 3. Définitions opérationnelles
+
+## 3.1 Population d'étude
+
+L'analyse inclut tous les nouveau-nés admis en USIN à partir du **1er janvier 2025**, tels qu'enregistrés dans la base `neonat_final`.
+
+La période d'étude se termine de manière dynamique, définie par : - la date la plus récente parmi : `date_admission`, `date_sortie` ou `date_prelevement_hemoculture`.
+
+## 3.2 Début de l'épisode BCC
+
+Le premier cas confirmé a été détecté le **28 septembre 2025** (premier prélèvement positif à BCC).
+
+## 3.3 Exposés
+
+Les exposés mensuels correspondent à tous les nouveau-nés admis pendant un mois donné (`date_admission`, `mois`, `année`).
+
+## 3.4 Jours-patient
+
+Les jours-patient (LOS) sont définis comme :
+
+`date_sortie - date_admission + 1 jour` (minimum 1 jour).
+
+Dans `neonat_final`, ils sont stockés dans la variable `los`.
+
+-   Si `date_sortie` manquante : remplacée par la date courante.
+-   Si `los < 1` : corrigé à 1.
+
+## 3.5 Définition de cas BCC
+
+Un cas BCC est tout patient avec au moins une hémoculture positive pour : - "burkholderia" - "cepacia" - ou "bcc"
+
+dans les variables `pathogen_1`, `pathogen_2` ou `resultats`.
+
+La variable indicatrice utilisée est :\
+`bcc_case_final` (1 = cas BCC, 0 = non-cas).
+
+La date du cas correspond au premier prélèvement positif (`date_prelevement` la plus ancienne).
+
+## 3.6 Non-cas BCC
+
+Tous les autres patients admis en USIN sans prélèvement positif pour BCC (`bcc_case_final = 0`).
+
+## 3.7 Issue clinique (sortie de l'USIN)
+
+Les issues cliniques proviennent de `type_de_sortie`, regroupée dans :\
+`outcome_group` et `death` (indicatrice pour la mortalité).
+
+Catégories finales : - **Décès** : `death = 1` - **Sortie vivante** (guéris, pas guéris, référés) : `death = 0` - **Indéterminée** (évades ou non renseignés) : `death = NA`
+
+## 3.8 Variables cliniques d'intérêt
+
+Les analyses comparent notamment : - `sexe_final` - `poids_final` - `age_gestationnel` (si disponible) - `los` - `date_admission`, `mois`, `année` - `outcome_group`, `death` - `hemo_available` - `bcc_case_final`
+
+## 3.9 Qualité de correspondance NEONAT - HEMO
+
+La qualité de l'appariement est évaluée par : - `neonat_available` - `hemo_available` - `bcc_case_final` (cas BCC retenus) - (d'autres indicateurs pourront être ajoutés si nécessaire)
+
+------------------------------------------------------------------------
+
+# 4. Analyses descriptives globales
+
+```{r}
+#| label: master_preparation_chunk_fixed
+#| include: false
+
+library(dplyr)
+library(stringr)
+library(janitor)
+library(stringi)
+library(lubridate)
+
+# --------------------------------------------------------
+# BUILD neonat_final WITH ALL REQUIRED VARIABLES
+# ASCII-SAFE, WINDOWS-SAFE
+# --------------------------------------------------------
+
+neonat_final <- neonat_merged %>%
+  
+  # --------------------------------------------------------
+  # A — CLEAN SEX (merge NEONAT + HEMO values)
+  # --------------------------------------------------------
+  mutate(
+    sexe_final = case_when(
+      !is.na(sexe_clean) ~ str_to_lower(sexe_clean),
+      !is.na(sexe_hemo)  ~ str_to_lower(sexe_hemo),
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  
+  # --------------------------------------------------------
+  # B — CLEAN OUTCOME (ASCII SAFE)
+  # --------------------------------------------------------
+  mutate(
+    sortie_clean = type_de_sortie %>%
+      stringi::stri_trans_general("Latin-ASCII") %>%
+      str_to_lower() %>%
+      str_squish(),
+
+    # Outcome classification based on your tabyl output
+    outcome_group = case_when(
+      str_detect(sortie_clean, "decedes") ~ "Deces",
+      str_detect(sortie_clean, "sortie")  ~ "Sortie vivante",
+      str_detect(sortie_clean, "refere")  ~ "Sortie vivante",
+      str_detect(sortie_clean, "evades")  ~ "Indeterminee",
+      TRUE ~ "Indeterminee"
+    ),
+
+    death = case_when(
+      outcome_group == "Deces"          ~ 1L,
+      outcome_group == "Sortie vivante" ~ 0L,
+      TRUE ~ NA_integer_
+    )
+  ) %>%
+  
+  # --------------------------------------------------------
+  # C — FINAL WEIGHT VARIABLE (merge NEONAT + HEMO)
+  # --------------------------------------------------------
+  mutate(
+    poids_final = case_when(
+      !is.na(poids_naissance) ~ poids_naissance,
+      !is.na(poids_hemo)      ~ poids_hemo,
+      TRUE ~ NA_real_
+    )
+  ) %>%
+  
+  # --------------------------------------------------------
+  # D — WEIGHT CATEGORIES (for section 4.5)
+  # --------------------------------------------------------
+  mutate(
+    poids_cat = case_when(
+      poids_final < 1000 ~ "ELBW (<1000g)",
+      poids_final < 1500 ~ "VLBW (1000-1499g)",
+      poids_final < 2500 ~ "LBW (1500-2499g)",
+      poids_final >= 2500 ~ "Poids normal (>=2500g)",
+      TRUE ~ "Inconnu"
+    )
+  ) %>%
+  
+  # --------------------------------------------------------
+  # E — ISO WEEK NUMBER (for weekly analysis)
+  # --------------------------------------------------------
+  mutate(
+    semaine = isoweek(date_admission)
+  ) %>%
+  
+  # --------------------------------------------------------
+  # F — FINAL CLEANING OF BCC FLAG
+  # --------------------------------------------------------
+  mutate(
+    bcc_case_final = if_else(bcc_case_final == 1, 1L, 0L)
+  )
+
+
+
+```
+
+```{r}
+#| label: section4_prepare
+#| include: false
+
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+library(gt)
+library(scales)
+library(forcats)
+
+stopifnot(exists("neonat_final"))
+
+annee_analyse <- max(neonat_final$annee, na.rm = TRUE)
+
+neonat_year <- neonat_final %>%
+filter(annee == annee_analyse)
+
+```
+
+```{r}
+#| label: 4_global_indicators
+#| include: false
+
+global_ind <- neonat_year %>%
+summarise(
+admissions   = n(),
+deaths       = sum(death == 1, na.rm = TRUE),
+exits_known  = sum(!is.na(death)),
+mortality_pc = round(100 * deaths / exits_known, 1),
+total_los    = sum(los, na.rm = TRUE)
+)
+
+```
+
+## 4.1. Definition dynamique de la periode d etude
+
+```{r}
+#| label: 4_define_period_display
+#| echo: false
+
+library(gt)
+library(dplyr)
+
+# ---- Manual ASCII month labels ----
+mois_ascii <- c(
+  "01" = "Janv",
+  "02" = "Fev",
+  "03" = "Mars",
+  "04" = "Avr",
+  "05" = "Mai",
+  "06" = "Juin",
+  "07" = "Juil",
+  "08" = "Aout",
+  "09" = "Sept",
+  "10" = "Oct",
+  "11" = "Nov",
+  "12" = "Dec"
+)
+
+# ---- Compute dates ----
+debut <- min(neonat_final$date_admission,
+             neonat_final$date_prelevement,
+             na.rm = TRUE)
+
+fin <- max(neonat_final$date_sortie,
+           neonat_final$date_prelevement,
+           na.rm = TRUE)
+
+# ---- Build ASCII date strings ----
+build_ascii_date <- function(x) {
+  d <- format(x, "%d")
+  m <- format(x, "%m")
+  y <- format(x, "%Y")
+  paste0(d, " ", mois_ascii[m], " ", y)
+}
+
+debut_txt <- build_ascii_date(debut)
+fin_txt   <- build_ascii_date(fin)
+
+# ---- Table ----
+periode_tbl <- tibble::tibble(
+  `Debut de la periode` = debut_txt,
+  `Fin de la periode`   = fin_txt,
+  `Annee d analyse`     = annee_analyse
+)
+
+gt(periode_tbl) %>%
+  tab_header(
+    title = md("**Periode d etude - USIN**"),
+    subtitle = "Definition dynamique basee sur les donnees"
+  ) %>%
+  cols_align(
+    align = "center",
+    columns = everything()
+  ) %>%
+  tab_options(
+    table.width = pct(60),
+    table.border.top.color = "white",
+    table.border.bottom.color = "white",
+    heading.background.color = "#f7f7f7",
+    heading.border.bottom.color = "#cccccc",
+    heading.border.bottom.width = px(2),
+    data_row.padding = px(6),
+    table.font.size = px(14)
+  )
+
+
+```
+
+## 4.2. Indicateurs globaux - USIN
+
+```{r}
+#| label: 4_global_indicators_table
+#| echo: false
+
+library(gt)
+
+gt(global_ind) %>%
+cols_label(
+admissions   = "Admissions totales",
+deaths       = "Deces",
+exits_known  = "Sorties analysables",
+mortality_pc = "Taux de mortalite (%)",
+total_los    = "Total des jours-patient"
+) %>%
+fmt_number(
+columns = c(admissions, deaths, exits_known, total_los),
+decimals = 0,
+sep_mark = " ",
+drop_trailing_zeros = TRUE
+) %>%
+fmt_number(
+columns = mortality_pc,
+decimals = 1,
+drop_trailing_zeros = TRUE
+) %>%
+cols_align(
+align = "center",
+columns = everything()
+) %>%
+tab_header(
+title = md("**Indicateurs globaux - USIN, annee d analyse**"),
+subtitle = "Admissions, mortalite et jours-patient"
+) %>%
+tab_options(
+table.font.size = px(14),
+data_row.padding = px(6),
+table.width = pct(80)
+)
+
+```
+
+## 4.3. Analyses mensuelles
+
+```{r}
+#| label: 4_3_prepare_monthly
+#| include: false
+
+monthly_activity <- neonat_year %>%
+group_by(mois) %>%
+summarise(
+admissions    = n(),
+deaths        = sum(death == 1, na.rm = TRUE),
+exits_known   = sum(!is.na(death)),
+mortality_pc  = 100 * deaths / exits_known,
+patient_days  = sum(los, na.rm = TRUE),
+.groups       = "drop"
+) %>%
+mutate(
+mois_lab = factor(mois, levels = 1:12, labels = mois_fr)
+)
+
+```
+
+### 4.3.1. Graphique mensuel des admissions et deces
+
+```{r}
+#| label: 4_3_monthly_plot_adm_deaths
+#| fig-width: 9
+#| fig-height: 5
+
+library(ggrepel)
+
+ggplot(monthly_activity, aes(x = mois_lab)) +
+geom_col(
+aes(y = admissions),
+fill = "#1B9E77",
+alpha = 0.75
+) +
+geom_text(
+aes(y = admissions, label = admissions),
+vjust = -0.5,
+size = 3.6,
+fontface = "bold",
+color = "#1B9E77"
+) +
+geom_line(
+aes(y = deaths * 5, group = 1),
+color = "red",
+linewidth = 1.2
+) +
+geom_point(
+aes(y = deaths * 5),
+color = "red",
+size = 3
+) +
+ggrepel::geom_text_repel(
+aes(y = deaths * 5, label = deaths),
+nudge_y = 10,
+color = "red",
+size = 3.8,
+fontface = "bold",
+max.overlaps = Inf,
+min.segment.length = 0
+) +
+scale_y_continuous(
+name = "Admissions",
+sec.axis = sec_axis(~ . / 5, name = "Deces")
+) +
+labs(
+title = "Admissions et deces - par mois",
+x = "Mois",
+y = "Admissions"
+) +
+theme_minimal(base_size = 13) +
+theme(
+plot.title = element_text(face = "bold", size = 15),
+axis.text.x = element_text(size = 12, face = "bold"),
+axis.text.y = element_text(size = 12),
+axis.title.y.right = element_text(color = "red", face = "bold")
+)
+
+```
+
+### 4.3.2. Graphique mensuel - sorties analysables et deces
+
+```{r}
+#| label: 4_3_monthly_plot_exits_deaths
+#| fig-width: 9
+#| fig-height: 5
+
+library(ggrepel)
+
+monthly_long_exits <- monthly_activity %>%
+select(mois_lab, exits_known, deaths) %>%
+tidyr::pivot_longer(
+cols = c(exits_known, deaths),
+names_to = "indicateur",
+values_to = "valeur"
+) %>%
+mutate(
+indicateur = recode(
+indicateur,
+"exits_known" = "Sorties analysables",
+"deaths"      = "Deces"
+)
+)
+
+ggplot(
+monthly_long_exits,
+aes(x = mois_lab, y = valeur, color = indicateur, group = indicateur)
+) +
+geom_line(linewidth = 1.3) +
+geom_point(size = 3) +
+ggrepel::geom_text_repel(
+aes(label = valeur),
+size = 3.8,
+fontface = "bold",
+max.overlaps = Inf,
+min.segment.length = 0,
+nudge_y = 5
+) +
+scale_color_manual(
+values = c(
+"Sorties analysables" = "#009E73",
+"Deces"               = "#D55E00"
+)
+) +
+labs(
+title = "Sorties analysables et deces - par mois",
+x = "Mois",
+y = "Nombre",
+color = "Indicateur"
+) +
+theme_minimal(base_size = 13) +
+theme(
+plot.title = element_text(face = "bold", size = 15),
+axis.text.x = element_text(size = 12, face = "bold"),
+legend.position = "bottom",
+legend.title = element_text(face = "bold")
+)
+
+```
+
+### 4.3.3. Graphique mensuel du taux de mortalite
+
+```{r}
+#| label: 4_3_monthly_plot_mortality
+#| fig-width: 8
+#| fig-height: 4.7
+
+library(ggrepel)
+
+ggplot(monthly_activity, aes(x = mois_lab, y = mortality_pc, group = 1)) +
+geom_line(color = "#D95F02", linewidth = 1.3) +
+geom_point(color = "#D95F02", size = 3) +
+ggrepel::geom_text_repel(
+aes(label = sprintf("%.1f%%", mortality_pc)),
+nudge_y = 2,
+size = 3.8,
+fontface = "bold",
+color = "#D95F02",
+max.overlaps = Inf,
+min.segment.length = 0
+) +
+labs(
+title = "Taux de mortalite (%) - par mois",
+y = "Mortalite (%)",
+x = NULL
+) +
+theme_minimal(base_size = 13) +
+theme(
+plot.title = element_text(size = 15, face = "bold"),
+axis.text.x = element_text(size = 12, face = "bold"),
+axis.text.y = element_text(size = 11)
+)
+
+```
+
+## 4.4. Analyses hebdomadaires
+
+```{r}
+#| label: 4_4_prepare_weekly
+#| include: false
+
+library(dplyr)
+library(lubridate)
+library(stringr)
+
+# Ensure neonat_year exists
+stopifnot(exists("neonat_year"))
+
+weekly_activity <- neonat_year %>%
+  mutate(
+    semaine_iso = isoweek(date_admission),
+    semaine_lab = paste0("S", sprintf("%02d", semaine_iso))
+  ) %>%
+  group_by(semaine_iso, semaine_lab) %>%
+  summarise(
+    admissions    = n(),
+    deaths        = sum(death == 1, na.rm = TRUE),
+    exits_known   = sum(!is.na(death)),
+    mortality_pc  = if_else(exits_known > 0, 100 * deaths / exits_known, NA_real_),
+    patient_days  = sum(los, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(semaine_iso)
+
+```
+
+### 4.4.1. Graphique hebdomadaire des admissions et deces
+
+```{r}
+#| label: 4_4_plot_weekly_adm_deaths
+#| fig-width: 12
+#| fig-height: 5
+
+library(ggplot2)
+library(ggrepel)
+
+ggplot(weekly_activity, aes(x = semaine_lab)) +
+
+  # Bars: Admissions
+  geom_col(
+    aes(y = admissions),
+    fill = "#1B9E77",
+    alpha = 0.75
+  ) +
+
+  # Centered admissions labels (black)
+  geom_text(
+    aes(y = admissions / 2, label = admissions),
+    vjust = 0.5,
+    size = 3.8,
+    fontface = "bold",
+    color = "black"
+  ) +
+
+  # Line + points for deaths (scaled)
+  geom_line(
+    aes(y = deaths * 5),
+    color = "red",
+    linewidth = 1.2,
+    group = 1
+  ) +
+  geom_point(
+    aes(y = deaths * 5),
+    color = "red",
+    size = 2.8
+  ) +
+
+  # Repelled labels for deaths
+  geom_text_repel(
+    aes(y = deaths * 5, label = deaths),
+    nudge_y = 10,
+    size = 3.8,
+    fontface = "bold",
+    color = "red",
+    max.overlaps = Inf,
+    min.segment.length = 0
+  ) +
+
+  scale_y_continuous(
+    name = "Admissions",
+    sec.axis = sec_axis(~ . / 5, name = "Deces")
+  ) +
+
+  labs(
+    title = "Admissions et Deces - analyse hebdomadaire",
+    x = "Semaine ISO",
+    y = "Admissions"
+  ) +
+
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(size = 15, face = "bold"),
+    axis.text.x = element_text(size = 10, angle = 45, hjust = 1),
+    axis.title.y.right = element_text(color = "red", face = "bold")
+  )
+
+
+```
+
+### 4.4.2. Graphique hebdomadaire - sorties analysables et deces
+
+```{r}
+#| label: 4_4_plot_weekly_exits_deaths
+#| fig-width: 12
+#| fig-height: 5
+
+library(ggrepel)
+
+weekly_long_exits <- weekly_activity %>%
+  select(semaine_lab, exits_known, deaths) %>%
+  tidyr::pivot_longer(
+    cols = c(exits_known, deaths),
+    names_to = "indicateur",
+    values_to = "valeur"
+  ) %>%
+  mutate(
+    indicateur = dplyr::recode(
+      indicateur,
+      "exits_known" = "Sorties analysables",
+      "deaths" = "Deces"
+    )
+  )
+
+ggplot(weekly_long_exits, aes(
+  x = semaine_lab,
+  y = valeur,
+  color = indicateur,
+  group = indicateur
+)) +
+
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 3) +
+
+  geom_text_repel(
+    aes(label = valeur),
+    size = 3.6,
+    fontface = "bold",
+    max.overlaps = Inf,
+    nudge_y = 5,
+    min.segment.length = 0
+  ) +
+
+  scale_color_manual(
+    values = c(
+      "Sorties analysables" = "#009E73",
+      "Deces" = "#D55E00"
+    )
+  ) +
+
+  labs(
+    title = "Sorties analysables et Deces - analyse hebdomadaire",
+    x = "Semaine ISO",
+    y = "Nombre",
+    color = "Indicateur"
+  ) +
+
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(size = 15, face = "bold"),
+    axis.text.x = element_text(size = 10, angle = 45, hjust = 1),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold")
+  )
+
+```
+
+### 4.4.3. Graphique hebdomadaire du taux de mortalite
+
+```{r}
+#| label: 4_4_plot_weekly_mortality
+#| fig-width: 12
+#| fig-height: 4.7
+
+library(ggrepel)
+
+ggplot(weekly_activity, aes(
+  x = semaine_lab,
+  y = mortality_pc,
+  group = 1
+)) +
+
+  geom_line(
+    color = "#D95F02",
+    linewidth = 1.3
+  ) +
+  geom_point(
+    color = "#D95F02",
+    size = 3
+  ) +
+
+  geom_text_repel(
+    aes(label = sprintf("%.1f%%", mortality_pc)),
+    nudge_y = 2,
+    size = 3.8,
+    fontface = "bold",
+    color = "#D95F02",
+    max.overlaps = Inf,
+    min.segment.length = 0
+  ) +
+
+  labs(
+    title = "Taux de mortalite (%) - analyse hebdomadaire",
+    x = "Semaine ISO",
+    y = "Mortalite (%)"
+  ) +
+
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(size = 15, face = "bold"),
+    axis.text.x = element_text(size = 10, angle = 45, hjust = 1)
+  )
+
+```
+
+## 4.5. Analyses par caracteristiques des nouveau-nes
+
+### 4.5.1. Sexe – Admissions, Deces et Taux de mortalite
+
+```{r}
+#| label: 4_5_sex_summary
+#| include: false
+
+sex_summary <- neonat_year %>%
+  mutate(sexe_final = recode(sexe_final,
+                             "m" = "Masculin",
+                             "f" = "Feminin")) %>%
+  group_by(sexe_final) %>%
+  summarise(
+    admissions   = n(),
+    deaths       = sum(death == 1, na.rm = TRUE),
+    exits_known  = sum(!is.na(death)),
+    mortality_pc = round(100 * deaths / exits_known, 1),
+    .groups = "drop"
+  )
+
+```
+
+```{r}
+#| label: 4_5_sex_table
+#| echo: false
+
+library(gt)
+
+gt(sex_summary) %>%
+  cols_label(
+    sexe_final   = "Sexe",
+    admissions   = "Admissions",
+    deaths       = "Deces",
+    exits_known  = "Sorties analysables",
+    mortality_pc = "Taux de mortalite (%)"
+  ) %>%
+  fmt_number(
+    columns = c(admissions, deaths, exits_known),
+    decimals = 0
+  ) %>%
+  fmt_number(
+    columns = mortality_pc,
+    decimals = 1
+  ) %>%
+  cols_align(align = "center", columns = everything()) %>%
+  tab_header(
+    title = md("**Admissions, Deces et Taux de mortalite selon le sexe**")
+  )
+
+```
+
+```{r}
+#| label: 4_5_sex_plot
+#| fig-width: 8
+#| fig-height: 4.8
+
+ggplot(sex_summary, aes(x = sexe_final, y = mortality_pc, fill = sexe_final)) +
+  geom_col(alpha = 0.8) +
+  geom_text(aes(label = sprintf("%.1f%%", mortality_pc)),
+            vjust = -0.4,
+            fontface = "bold",
+            size = 4) +
+  scale_fill_manual(values = c("Masculin" = "#1B9E77", "Feminin" = "#7570B3")) +
+  labs(
+    title = "Taux de mortalite selon le sexe",
+    x = "Sexe",
+    y = "Mortalite (%)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "none")
+
+```
+
+### 4.5.2. Categories de poids de naissance (OMS)
+
+```{r}
+#| label: 4_5_weight_categorisation
+#| include: false
+
+neonat_year <- neonat_year %>%
+  mutate(
+    poids_cat = case_when(
+      poids_final < 1000 ~ "ELBW (<1000g)",
+      poids_final < 1500 ~ "VLBW (1000-1499g)",
+      poids_final < 2500 ~ "LBW (1500-2499g)",
+      poids_final >= 2500 ~ "Poids normal (>=2500g)",
+      TRUE ~ "Inconnu"
+    )
+  )
+
+```
+
+```{r}
+#| label: 4_5_weight_table
+#| echo: false
+
+weight_summary <- neonat_year %>%
+  group_by(poids_cat) %>%
+  summarise(
+    admissions   = n(),
+    deaths       = sum(death == 1, na.rm = TRUE),
+    exits_known  = sum(!is.na(death)),
+    mortality_pc = round(100 * deaths / exits_known, 1),
+    .groups = "drop"
+  )
+
+gt(weight_summary) %>%
+  cols_label(
+    poids_cat     = "Categorie de poids",
+    admissions    = "Admissions",
+    deaths        = "Deces",
+    exits_known   = "Sorties analysables",
+    mortality_pc  = "Taux de mortalite (%)"
+  ) %>%
+  fmt_number(
+    columns = c(admissions, deaths, exits_known),
+    decimals = 0
+  ) %>%
+  fmt_number(
+    columns = mortality_pc,
+    decimals = 1
+  ) %>%
+  cols_align(align = "center", columns = everything()) %>%
+  tab_header(title = md("**Mortalite selon la categorie de poids de naissance**"))
+
+```
+
+```{r}
+#| label: 4_5_weight_plot
+#| fig-width: 10
+#| fig-height: 5
+
+ggplot(weight_summary, aes(
+  x = poids_cat,
+  y = mortality_pc,
+  fill = poids_cat
+)) +
+  geom_col(alpha = 0.85) +
+  geom_text(
+    aes(label = sprintf("%.1f%%", mortality_pc)),
+    vjust = -0.3,
+    fontface = "bold"
+  ) +
+  labs(
+    title = "Taux de mortalite selon la categorie de poids",
+    x = "Categorie de poids",
+    y = "Mortalite (%)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none",
+        axis.text.x = element_text(angle = 30, hjust = 1))
+
+```
+
+### 4.5.3. Analyse croisée : Sexe × Poids
+
+```{r}
+#| label: 4_5_cross_sex_weight
+#| fig-width: 10
+#| fig-height: 5
+
+# --- Clean sex values robustly ---
+neonat_year <- neonat_year %>%
+  mutate(
+    sexe_final = str_to_lower(sexe_final),
+    sexe_final = case_when(
+      sexe_final %in% c("m", "masculin", "male", "masc", "boy") ~ "Masculin",
+      sexe_final %in% c("f", "feminin", "female", "fem", "girl") ~ "Feminin",
+      TRUE ~ "Inconnu"
+    )
+  )
+
+# --- Summary ---
+cross_summary <- neonat_year %>%
+  filter(poids_cat != "Inconnu", sexe_final != "Inconnu") %>%   # OPTIONAL CLEANUP
+  group_by(sexe_final, poids_cat) %>%
+  summarise(
+    admissions = n(),
+    deaths     = sum(death == 1, na.rm = TRUE),
+    mortality_pc = round(100 * deaths / admissions, 1),
+    .groups = "drop"
+  )
+
+# --- Plot ---
+ggplot(cross_summary,
+       aes(x = poids_cat, y = mortality_pc, fill = sexe_final)) +
+  geom_col(position = position_dodge(width = 0.8), alpha = 0.8) +
+  geom_text(
+    aes(label = sprintf("%.1f%%", mortality_pc)),
+    position = position_dodge(width = 0.8),
+    vjust = -0.5,
+    size = 3.5,
+    fontface = "bold"
+  ) +
+  scale_fill_manual(values = c("Masculin" = "#1B9E77", "Feminin" = "#7570B3")) +
+  labs(
+    title = "Taux de mortalite par Sexe et Categorie de poids",
+    x = "Categorie de poids",
+    y = "Mortalite (%)",
+    fill = "Sexe"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+
+```
+
+### 4.5.4. Distribution du LOS (Length of Stay)
+
+```{r}
+#| label: 4_5_los_distribution
+#| fig-width: 9
+#| fig-height: 4.8
+
+library(dplyr)
+library(ggplot2)
+
+# --- Clean LOS: keep only finite positive values ---
+los_df <- neonat_year %>%
+  filter(!is.na(los), is.finite(los), los >= 0)   # remove impossible values
+
+# --- Create binned counts for labels ---
+los_bins <- los_df %>%
+  mutate(bin = cut(los, breaks = 25)) %>%
+  count(bin)
+
+ggplot(los_df, aes(x = los)) +
+  geom_histogram(
+    bins = 25,
+    fill = "#3182bd",
+    color = "white",
+    alpha = 0.75
+  ) +
+  
+  # --- Add labels on top of each bar ---
+  stat_bin(
+    bins = 25,
+    geom = "text",
+    aes(label = after_stat(count)),
+    vjust = -0.3,
+    size = 3.5,
+    fontface = "bold",
+    color = "black"
+  ) +
+  
+  labs(
+    title = "Distribution de la durée de séjour (LOS)",
+    x = "Jours de séjour",
+    y = "Fréquence"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", size = 15)
+  )
+
+
+```
+
+### 4.5.5. Heatmap Admissions × Semaine × Categorie de poids
+
+```{r}
+#| label: 4_5_heatmap_weight_week
+#| fig-width: 11
+#| fig-height: 5
+
+heat_week <- neonat_year %>%
+  group_by(semaine, poids_cat) %>%
+  summarise(n = n(), .groups = "drop") %>%
+  mutate(
+    poids_cat = factor(
+      poids_cat,
+      levels = c(
+        "ELBW (<1000g)",
+        "VLBW (1000-1499g)",
+        "LBW (1500-2499g)",
+        "Poids normal (>=2500g)",
+        "Inconnu"
+      )
+    )
+  )
+
+ggplot(heat_week, aes(
+  x = semaine,
+  y = poids_cat,
+  fill = n
+)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient(low = "#f7fbff", high = "#08306b") +
+  labs(
+    title = "Heatmap des admissions par semaine et categorie de poids",
+    x = "Semaine ISO",
+    y = "Categorie de poids",
+    fill = "N"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    plot.title = element_text(face = "bold", size = 14)
+  )
+
+```
+
+# 5. Analyse des cas confirmes BCC
+
+```{r}
+#| label: 5_prepare_bcc
+#| include: false
+
+bcc_df <- neonat_final %>%
+  filter(bcc_case_final == 1) %>%
+  mutate(
+    semaine = isoweek(date_admission),
+    mois_lab = factor(month(date_admission), levels = 1:12, labels = mois_fr)
+  )
+
+```
+
+## 5.1. Nombre total de cas confirmes BCC
+
+```{r}
+#| label: 5_total_cases
+#| echo: false
+
+library(gt)
+
+tbl_total <- tibble::tibble(
+  `Nombre total de cas confirmes BCC` = nrow(bcc_df)
+)
+
+gt(tbl_total) %>%
+  tab_header(
+    title = md("**Cas confirmes BCC (n total)**")
+  ) %>%
+  cols_align(align = "center") %>%
+  tab_options(
+    table.font.size = px(14),
+    data_row.padding = px(6),
+    table.width = pct(40)
+  )
+
+```
+
+## 5.2. Caracteristiques demographiques des cas BCC
+
+```{r}
+#| label: 5_fix_sex_labels
+#| include: false
+
+bcc_df <- bcc_df %>%
+  mutate(
+    sexe_final_std = case_when(
+      sexe_final == "m" ~ "Masculin",
+      sexe_final == "f" ~ "Feminin",
+      TRUE ~ "Inconnu"
+    )
+  )
+
+```
+
+### 5.2.1. Repartition par sexe
+
+```{r}
+#| label: 5_sex_distribution
+#| fig-width: 6
+#| fig-height: 4
+
+bcc_df %>%
+  count(sexe_final_std) %>%
+  ggplot(aes(x = sexe_final_std, y = n, fill = sexe_final_std)) +
+  geom_col(alpha = 0.80) +
+  geom_text(
+    aes(label = n),
+    vjust = -0.6,
+    size = 4,
+    fontface = "bold",
+    color = "black"
+  ) +
+  scale_fill_manual(
+    name = "Sexe",   # <-- NICE LEGEND LABEL
+    values = c(
+      "Masculin" = "#1B9E77",
+      "Feminin"  = "#7570B3",
+      "Inconnu"  = "grey70"
+    )
+  ) +
+  labs(
+    title = "Cas BCC par sexe",
+    x = "Sexe",
+    y = "Nombre de cas"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", size = 15),
+    axis.text.x = element_text(size = 12, face = "bold")
+  )
+
+```
+
+### 5.2.2. Repartition par categorie de poids
+
+```{r}
+#| label: 5_weight_distribution
+#| fig-width: 7
+#| fig-height: 4.5
+
+bcc_df %>%
+  count(poids_cat) %>%
+  ggplot(aes(x = poids_cat, y = n, fill = poids_cat)) +
+  geom_col(alpha = 0.8) +
+  geom_text(
+    aes(label = n),
+    vjust = -0.5,
+    size = 3.8,
+    fontface = "bold"
+  ) +
+  labs(
+    title = "Cas BCC par categorie de poids",
+    x = "Categorie de poids",
+    y = "Nombre de cas"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))
+	
+
+```
+
+## 5.3. Distribution temporelle (courbe epidemiologique)
+
+```{r}
+#| label: epi_prepare_daily_weekly
+#| include: false
+
+library(dplyr)
+library(lubridate)
+library(stringr)
+
+# ASCII weekday labels (manual, Windows-safe)
+weekday_ascii <- c(
+  "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
+)
+
+bcc_df <- bcc_df %>%
+  mutate(
+    semaine = isoweek(date_admission),
+
+    # Manual mapping – safe on all Windows / locale setups
+    jour_semaine = weekday_ascii[wday(date_admission)]
+  )
+
+
+```
+
+### 5.3.1. Courbe épidémique quotidienne
+
+```{r}
+#| label: 5_3_epi_curve_daily
+#| fig-width: 10
+#| fig-height: 4.5
+
+library(ggplot2)
+library(ggrepel)
+
+# Prepare daily counts
+epi_daily <- bcc_df %>%
+  count(date_admission) %>%
+  arrange(date_admission) %>%
+  mutate(
+    weekday = weekday_ascii[wday(date_admission)],
+    date_lab = format(date_admission, "%d-%b")
+  )
+
+ggplot(epi_daily, aes(x = date_admission, y = n)) +
+  geom_line(color = "#1B9E77", linewidth = 1.2) +
+  geom_point(size = 3, color = "#1B9E77") +
+  ggrepel::geom_text_repel(
+    aes(label = n),
+    size = 3.5,
+    fontface = "bold",
+    nudge_y = 0.3,
+    min.segment.length = 0,
+    max.overlaps = Inf
+  ) +
+  scale_x_date(
+    date_labels = "%d-%b",
+    date_breaks = "1 day"
+  ) +
+  labs(
+    title = "Courbe epidemique quotidienne (cas BCC)",
+    x = "Date d'admission",
+    y = "Nombre de cas"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+
+```
+
+### 5.3.2. Courbe épidémique hebdomadaire
+
+```{r}
+#| label: 5_3_epi_curve_weekly
+#| fig-width: 10
+#| fig-height: 4.5
+
+epi_weekly <- bcc_df %>%
+  count(semaine) %>%
+  arrange(semaine)
+
+ggplot(epi_weekly, aes(x = semaine, y = n)) +
+  geom_line(color = "#D95F02", linewidth = 1.2) +
+  geom_point(size = 3, color = "#D95F02") +
+  ggrepel::geom_text_repel(
+    aes(label = n),
+    size = 3.5,
+    fontface = "bold",
+    nudge_y = 0.3,
+    min.segment.length = 0,
+    max.overlaps = Inf
+  ) +
+  scale_x_continuous(
+    breaks = epi_weekly$semaine
+  ) +
+  labs(
+    title = "Courbe epidemique hebdomadaire (cas BCC)",
+    x = "Semaine ISO",
+    y = "Nombre de cas"
+  ) +
+  theme_minimal(base_size = 13)
+
+```

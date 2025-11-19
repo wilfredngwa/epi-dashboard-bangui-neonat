@@ -1,0 +1,3274 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Wilfred NGWA">
+
+<title>Surveillance des infections BCC en USIN - Rapport automatise</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="index_files/libs/clipboard/clipboard.min.js"></script>
+<script src="index_files/libs/quarto-html/quarto.js"></script>
+<script src="index_files/libs/quarto-html/popper.min.js"></script>
+<script src="index_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="index_files/libs/quarto-html/anchor.min.js"></script>
+<link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="index_files/libs/bootstrap/bootstrap-1bc8a17f135ab3d594c857e9f48e611b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table des matières</h2>
+   
+  <ul>
+  <li><a href="#contexte" id="toc-contexte" class="nav-link active" data-scroll-target="#contexte">1. Contexte</a></li>
+  <li><a href="#objectifs-de-lanalyse" id="toc-objectifs-de-lanalyse" class="nav-link" data-scroll-target="#objectifs-de-lanalyse">2. Objectifs de l’analyse</a>
+  <ul class="collapse">
+  <li><a href="#objectif-général" id="toc-objectif-général" class="nav-link" data-scroll-target="#objectif-général">2.1 Objectif général</a></li>
+  <li><a href="#objectifs-spécifiques" id="toc-objectifs-spécifiques" class="nav-link" data-scroll-target="#objectifs-spécifiques">2.2 Objectifs spécifiques</a></li>
+  </ul></li>
+  <li><a href="#définitions-opérationnelles" id="toc-définitions-opérationnelles" class="nav-link" data-scroll-target="#définitions-opérationnelles">3. Définitions opérationnelles</a>
+  <ul class="collapse">
+  <li><a href="#population-détude" id="toc-population-détude" class="nav-link" data-scroll-target="#population-détude">3.1 Population d’étude</a></li>
+  <li><a href="#début-de-lépisode-bcc" id="toc-début-de-lépisode-bcc" class="nav-link" data-scroll-target="#début-de-lépisode-bcc">3.2 Début de l’épisode BCC</a></li>
+  <li><a href="#exposés" id="toc-exposés" class="nav-link" data-scroll-target="#exposés">3.3 Exposés</a></li>
+  <li><a href="#jours-patient" id="toc-jours-patient" class="nav-link" data-scroll-target="#jours-patient">3.4 Jours-patient</a></li>
+  <li><a href="#définition-de-cas-bcc" id="toc-définition-de-cas-bcc" class="nav-link" data-scroll-target="#définition-de-cas-bcc">3.5 Définition de cas BCC</a></li>
+  <li><a href="#non-cas-bcc" id="toc-non-cas-bcc" class="nav-link" data-scroll-target="#non-cas-bcc">3.6 Non-cas BCC</a></li>
+  <li><a href="#issue-clinique-sortie-de-lusin" id="toc-issue-clinique-sortie-de-lusin" class="nav-link" data-scroll-target="#issue-clinique-sortie-de-lusin">3.7 Issue clinique (sortie de l’USIN)</a></li>
+  <li><a href="#variables-cliniques-dintérêt" id="toc-variables-cliniques-dintérêt" class="nav-link" data-scroll-target="#variables-cliniques-dintérêt">3.8 Variables cliniques d’intérêt</a></li>
+  <li><a href="#qualité-de-correspondance-neonat---hemo" id="toc-qualité-de-correspondance-neonat---hemo" class="nav-link" data-scroll-target="#qualité-de-correspondance-neonat---hemo">3.9 Qualité de correspondance NEONAT - HEMO</a></li>
+  </ul></li>
+  <li><a href="#analyses-descriptives-globales" id="toc-analyses-descriptives-globales" class="nav-link" data-scroll-target="#analyses-descriptives-globales">4. Analyses descriptives globales</a>
+  <ul class="collapse">
+  <li><a href="#definition-dynamique-de-la-periode-d-etude" id="toc-definition-dynamique-de-la-periode-d-etude" class="nav-link" data-scroll-target="#definition-dynamique-de-la-periode-d-etude">4.1. Definition dynamique de la periode d etude</a></li>
+  <li><a href="#indicateurs-globaux---usin" id="toc-indicateurs-globaux---usin" class="nav-link" data-scroll-target="#indicateurs-globaux---usin">4.2. Indicateurs globaux - USIN</a></li>
+  <li><a href="#analyses-mensuelles" id="toc-analyses-mensuelles" class="nav-link" data-scroll-target="#analyses-mensuelles">4.3. Analyses mensuelles</a>
+  <ul class="collapse">
+  <li><a href="#graphique-mensuel-des-admissions-et-deces" id="toc-graphique-mensuel-des-admissions-et-deces" class="nav-link" data-scroll-target="#graphique-mensuel-des-admissions-et-deces">4.3.1. Graphique mensuel des admissions et deces</a></li>
+  <li><a href="#graphique-mensuel---sorties-analysables-et-deces" id="toc-graphique-mensuel---sorties-analysables-et-deces" class="nav-link" data-scroll-target="#graphique-mensuel---sorties-analysables-et-deces">4.3.2. Graphique mensuel - sorties analysables et deces</a></li>
+  <li><a href="#graphique-mensuel-du-taux-de-mortalite" id="toc-graphique-mensuel-du-taux-de-mortalite" class="nav-link" data-scroll-target="#graphique-mensuel-du-taux-de-mortalite">4.3.3. Graphique mensuel du taux de mortalite</a></li>
+  </ul></li>
+  <li><a href="#analyses-hebdomadaires" id="toc-analyses-hebdomadaires" class="nav-link" data-scroll-target="#analyses-hebdomadaires">4.4. Analyses hebdomadaires</a>
+  <ul class="collapse">
+  <li><a href="#graphique-hebdomadaire-des-admissions-et-deces" id="toc-graphique-hebdomadaire-des-admissions-et-deces" class="nav-link" data-scroll-target="#graphique-hebdomadaire-des-admissions-et-deces">4.4.1. Graphique hebdomadaire des admissions et deces</a></li>
+  <li><a href="#graphique-hebdomadaire---sorties-analysables-et-deces" id="toc-graphique-hebdomadaire---sorties-analysables-et-deces" class="nav-link" data-scroll-target="#graphique-hebdomadaire---sorties-analysables-et-deces">4.4.2. Graphique hebdomadaire - sorties analysables et deces</a></li>
+  <li><a href="#graphique-hebdomadaire-du-taux-de-mortalite" id="toc-graphique-hebdomadaire-du-taux-de-mortalite" class="nav-link" data-scroll-target="#graphique-hebdomadaire-du-taux-de-mortalite">4.4.3. Graphique hebdomadaire du taux de mortalite</a></li>
+  </ul></li>
+  <li><a href="#analyses-par-caracteristiques-des-nouveau-nes" id="toc-analyses-par-caracteristiques-des-nouveau-nes" class="nav-link" data-scroll-target="#analyses-par-caracteristiques-des-nouveau-nes">4.5. Analyses par caracteristiques des nouveau-nes</a>
+  <ul class="collapse">
+  <li><a href="#sexe-admissions-deces-et-taux-de-mortalite" id="toc-sexe-admissions-deces-et-taux-de-mortalite" class="nav-link" data-scroll-target="#sexe-admissions-deces-et-taux-de-mortalite">4.5.1. Sexe – Admissions, Deces et Taux de mortalite</a></li>
+  <li><a href="#categories-de-poids-de-naissance-oms" id="toc-categories-de-poids-de-naissance-oms" class="nav-link" data-scroll-target="#categories-de-poids-de-naissance-oms">4.5.2. Categories de poids de naissance (OMS)</a></li>
+  <li><a href="#analyse-croisée-sexe-poids" id="toc-analyse-croisée-sexe-poids" class="nav-link" data-scroll-target="#analyse-croisée-sexe-poids">4.5.3. Analyse croisée : Sexe × Poids</a></li>
+  <li><a href="#distribution-du-los-length-of-stay" id="toc-distribution-du-los-length-of-stay" class="nav-link" data-scroll-target="#distribution-du-los-length-of-stay">4.5.4. Distribution du LOS (Length of Stay)</a></li>
+  <li><a href="#heatmap-admissions-semaine-categorie-de-poids" id="toc-heatmap-admissions-semaine-categorie-de-poids" class="nav-link" data-scroll-target="#heatmap-admissions-semaine-categorie-de-poids">4.5.5. Heatmap Admissions × Semaine × Categorie de poids</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#analyse-des-cas-confirmes-bcc" id="toc-analyse-des-cas-confirmes-bcc" class="nav-link" data-scroll-target="#analyse-des-cas-confirmes-bcc">5. Analyse des cas confirmes BCC</a>
+  <ul class="collapse">
+  <li><a href="#nombre-total-de-cas-confirmes-bcc" id="toc-nombre-total-de-cas-confirmes-bcc" class="nav-link" data-scroll-target="#nombre-total-de-cas-confirmes-bcc">5.1. Nombre total de cas confirmes BCC</a></li>
+  <li><a href="#caracteristiques-demographiques-des-cas-bcc" id="toc-caracteristiques-demographiques-des-cas-bcc" class="nav-link" data-scroll-target="#caracteristiques-demographiques-des-cas-bcc">5.2. Caracteristiques demographiques des cas BCC</a>
+  <ul class="collapse">
+  <li><a href="#repartition-par-sexe" id="toc-repartition-par-sexe" class="nav-link" data-scroll-target="#repartition-par-sexe">5.2.1. Repartition par sexe</a></li>
+  <li><a href="#repartition-par-categorie-de-poids" id="toc-repartition-par-categorie-de-poids" class="nav-link" data-scroll-target="#repartition-par-categorie-de-poids">5.2.2. Repartition par categorie de poids</a></li>
+  </ul></li>
+  <li><a href="#distribution-temporelle-courbe-epidemiologique" id="toc-distribution-temporelle-courbe-epidemiologique" class="nav-link" data-scroll-target="#distribution-temporelle-courbe-epidemiologique">5.3. Distribution temporelle (courbe epidemiologique)</a>
+  <ul class="collapse">
+  <li><a href="#courbe-épidémique-quotidienne" id="toc-courbe-épidémique-quotidienne" class="nav-link" data-scroll-target="#courbe-épidémique-quotidienne">5.3.1. Courbe épidémique quotidienne</a></li>
+  <li><a href="#courbe-épidémique-hebdomadaire" id="toc-courbe-épidémique-hebdomadaire" class="nav-link" data-scroll-target="#courbe-épidémique-hebdomadaire">5.3.2. Courbe épidémique hebdomadaire</a></li>
+  </ul></li>
+  </ul></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Autres formats</h2><ul><li><a href="index.docx"><i class="bi bi-file-word"></i>MS Word</a></li><li><a href="index.pptx"><i class="bi bi-file-slides"></i>Powerpoint</a></li></ul></div></nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Surveillance des infections BCC en USIN - Rapport automatise</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Auteur·rice</div>
+    <div class="quarto-title-meta-contents">
+             <p>Wilfred NGWA </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Date de publication</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">19 novembre 2025</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="contexte" class="level1">
+<h1>1. Contexte</h1>
+<p>L’Unité de Soins Intensifs Néonatals (USIN) de Bangui accueille chaque année plusieurs centaines de nouveau-nés présentant des pathologies diverses, notamment des infections néonatales précoces et tardives, des complications de prématurité et des détresses respiratoires.</p>
+<p>Depuis plusieurs mois, l’USIN utilise un système renforcé de surveillance microbiologique pour détecter rapidement les infections associées aux soins, incluant un registre dédié aux hémocultures (hemo_neonat.xlsx) en parallèle de la base d’admissions néonatales (neonat.xlsx).</p>
+<p>À partir du <strong>28 septembre 2025</strong>, un signal inhabituel a été détecté : plusieurs hémocultures positives à <em>Burkholderia cepacia complex</em> (BCC), un pathogène opportuniste fréquemment associé à des épidémies en milieu hospitalier, notamment en présence d’un réservoir environnemental (solutions aqueuses, dispositifs respiratoires, eau, matériel de soins).</p>
+<p>Ce rapport vise à documenter de manière rigoureuse l’épisode, décrire l’activité de l’USIN en 2025, estimer les indicateurs clés (taux d’attaque, incidence pour 1 000 jours-patient), et comparer les cas BCC aux non-cas afin de guider les mesures de prévention et de contrôle des infections.</p>
+</section>
+<section id="objectifs-de-lanalyse" class="level1">
+<h1>2. Objectifs de l’analyse</h1>
+<section id="objectif-général" class="level2">
+<h2 class="anchored" data-anchor-id="objectif-général">2.1 Objectif général</h2>
+<p>Documenter et analyser l’épisode <strong>BCC</strong> survenu à l’USIN de Bangui à partir du <strong>28 septembre 2025</strong>, en s’appuyant sur un système intégré de surveillance clinique et microbiologique.</p>
+</section>
+<section id="objectifs-spécifiques" class="level2">
+<h2 class="anchored" data-anchor-id="objectifs-spécifiques">2.2 Objectifs spécifiques</h2>
+<ul>
+<li>Décrire l’activité globale de l’USIN en 2025 (admissions, décès, jours-patient).</li>
+<li>Identifier et caractériser les cas confirmés d’infection ou colonisation à BCC.</li>
+<li>Comparer les nouveau-nés BCC aux non-cas en termes de caractéristiques cliniques et issues.</li>
+<li>Estimer les indicateurs de fréquence (taux d’attaque mensuels, incidence pour 1 000 jours-patient).</li>
+<li>Analyser la dynamique temporelle des cas BCC (courbe épidémique).</li>
+<li>Évaluer la mortalité spécifique et la durée d’hospitalisation.</li>
+<li>Produire un rapport automatisé reproductible sous forme de <strong>Quarto (R)</strong>.</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="définitions-opérationnelles" class="level1">
+<h1>3. Définitions opérationnelles</h1>
+<section id="population-détude" class="level2">
+<h2 class="anchored" data-anchor-id="population-détude">3.1 Population d’étude</h2>
+<p>L’analyse inclut tous les nouveau-nés admis en USIN à partir du <strong>1er janvier 2025</strong>, tels qu’enregistrés dans la base <code>neonat_final</code>.</p>
+<p>La période d’étude se termine de manière dynamique, définie par : - la date la plus récente parmi : <code>date_admission</code>, <code>date_sortie</code> ou <code>date_prelevement_hemoculture</code>.</p>
+</section>
+<section id="début-de-lépisode-bcc" class="level2">
+<h2 class="anchored" data-anchor-id="début-de-lépisode-bcc">3.2 Début de l’épisode BCC</h2>
+<p>Le premier cas confirmé a été détecté le <strong>28 septembre 2025</strong> (premier prélèvement positif à BCC).</p>
+</section>
+<section id="exposés" class="level2">
+<h2 class="anchored" data-anchor-id="exposés">3.3 Exposés</h2>
+<p>Les exposés mensuels correspondent à tous les nouveau-nés admis pendant un mois donné (<code>date_admission</code>, <code>mois</code>, <code>année</code>).</p>
+</section>
+<section id="jours-patient" class="level2">
+<h2 class="anchored" data-anchor-id="jours-patient">3.4 Jours-patient</h2>
+<p>Les jours-patient (LOS) sont définis comme :</p>
+<p><code>date_sortie - date_admission + 1 jour</code> (minimum 1 jour).</p>
+<p>Dans <code>neonat_final</code>, ils sont stockés dans la variable <code>los</code>.</p>
+<ul>
+<li>Si <code>date_sortie</code> manquante : remplacée par la date courante.</li>
+<li>Si <code>los &lt; 1</code> : corrigé à 1.</li>
+</ul>
+</section>
+<section id="définition-de-cas-bcc" class="level2">
+<h2 class="anchored" data-anchor-id="définition-de-cas-bcc">3.5 Définition de cas BCC</h2>
+<p>Un cas BCC est tout patient avec au moins une hémoculture positive pour : - “burkholderia” - “cepacia” - ou “bcc”</p>
+<p>dans les variables <code>pathogen_1</code>, <code>pathogen_2</code> ou <code>resultats</code>.</p>
+<p>La variable indicatrice utilisée est :<br>
+<code>bcc_case_final</code> (1 = cas BCC, 0 = non-cas).</p>
+<p>La date du cas correspond au premier prélèvement positif (<code>date_prelevement</code> la plus ancienne).</p>
+</section>
+<section id="non-cas-bcc" class="level2">
+<h2 class="anchored" data-anchor-id="non-cas-bcc">3.6 Non-cas BCC</h2>
+<p>Tous les autres patients admis en USIN sans prélèvement positif pour BCC (<code>bcc_case_final = 0</code>).</p>
+</section>
+<section id="issue-clinique-sortie-de-lusin" class="level2">
+<h2 class="anchored" data-anchor-id="issue-clinique-sortie-de-lusin">3.7 Issue clinique (sortie de l’USIN)</h2>
+<p>Les issues cliniques proviennent de <code>type_de_sortie</code>, regroupée dans :<br>
+<code>outcome_group</code> et <code>death</code> (indicatrice pour la mortalité).</p>
+<p>Catégories finales : - <strong>Décès</strong> : <code>death = 1</code> - <strong>Sortie vivante</strong> (guéris, pas guéris, référés) : <code>death = 0</code> - <strong>Indéterminée</strong> (évades ou non renseignés) : <code>death = NA</code></p>
+</section>
+<section id="variables-cliniques-dintérêt" class="level2">
+<h2 class="anchored" data-anchor-id="variables-cliniques-dintérêt">3.8 Variables cliniques d’intérêt</h2>
+<p>Les analyses comparent notamment : - <code>sexe_final</code> - <code>poids_final</code> - <code>age_gestationnel</code> (si disponible) - <code>los</code> - <code>date_admission</code>, <code>mois</code>, <code>année</code> - <code>outcome_group</code>, <code>death</code> - <code>hemo_available</code> - <code>bcc_case_final</code></p>
+</section>
+<section id="qualité-de-correspondance-neonat---hemo" class="level2">
+<h2 class="anchored" data-anchor-id="qualité-de-correspondance-neonat---hemo">3.9 Qualité de correspondance NEONAT - HEMO</h2>
+<p>La qualité de l’appariement est évaluée par : - <code>neonat_available</code> - <code>hemo_available</code> - <code>bcc_case_final</code> (cas BCC retenus) - (d’autres indicateurs pourront être ajoutés si nécessaire)</p>
+<hr>
+</section>
+</section>
+<section id="analyses-descriptives-globales" class="level1">
+<h1>4. Analyses descriptives globales</h1>
+<section id="definition-dynamique-de-la-periode-d-etude" class="level2">
+<h2 class="anchored" data-anchor-id="definition-dynamique-de-la-periode-d-etude">4.1. Definition dynamique de la periode d etude</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div id="evfcxjacaw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#evfcxjacaw table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#evfcxjacaw thead, #evfcxjacaw tbody, #evfcxjacaw tfoot, #evfcxjacaw tr, #evfcxjacaw td, #evfcxjacaw th {
+  border-style: none;
+}
+
+#evfcxjacaw p {
+  margin: 0;
+  padding: 0;
+}
+
+#evfcxjacaw .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 14px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 60%;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #FFFFFF;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#evfcxjacaw .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#evfcxjacaw .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#evfcxjacaw .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#evfcxjacaw .gt_heading {
+  background-color: #F7F7F7;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#evfcxjacaw .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #CCCCCC;
+}
+
+#evfcxjacaw .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#evfcxjacaw .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#evfcxjacaw .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#evfcxjacaw .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#evfcxjacaw .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#evfcxjacaw .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#evfcxjacaw .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#evfcxjacaw .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#evfcxjacaw .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#evfcxjacaw .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#evfcxjacaw .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#evfcxjacaw .gt_row {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#evfcxjacaw .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#evfcxjacaw .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#evfcxjacaw .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#evfcxjacaw .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#evfcxjacaw .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#evfcxjacaw .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#evfcxjacaw .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#evfcxjacaw .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#evfcxjacaw .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#evfcxjacaw .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#evfcxjacaw .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#evfcxjacaw .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#evfcxjacaw .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#evfcxjacaw .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#evfcxjacaw .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#evfcxjacaw .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#evfcxjacaw .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#evfcxjacaw .gt_left {
+  text-align: left;
+}
+
+#evfcxjacaw .gt_center {
+  text-align: center;
+}
+
+#evfcxjacaw .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#evfcxjacaw .gt_font_normal {
+  font-weight: normal;
+}
+
+#evfcxjacaw .gt_font_bold {
+  font-weight: bold;
+}
+
+#evfcxjacaw .gt_font_italic {
+  font-style: italic;
+}
+
+#evfcxjacaw .gt_super {
+  font-size: 65%;
+}
+
+#evfcxjacaw .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#evfcxjacaw .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#evfcxjacaw .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#evfcxjacaw .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#evfcxjacaw .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#evfcxjacaw .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#evfcxjacaw .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#evfcxjacaw .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#evfcxjacaw div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-quarto-disable-processing="false" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<th colspan="3" class="gt_heading gt_title gt_font_normal"><strong>Periode d etude - USIN</strong></th>
+</tr>
+<tr class="gt_heading even">
+<th colspan="3" class="gt_heading gt_subtitle gt_font_normal gt_bottom_border">Definition dynamique basee sur les donnees</th>
+</tr>
+<tr class="gt_col_headings header">
+<th id="Debut-de-la-periode" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Debut de la periode</th>
+<th id="Fin-de-la-periode" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Fin de la periode</th>
+<th id="Annee-d-analyse" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Annee d analyse</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_center" headers="Debut de la periode">23 Dec 2018</td>
+<td class="gt_row gt_center" headers="Fin de la periode">17 Nov 2025</td>
+<td class="gt_row gt_center" headers="Annee d analyse">2025</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="indicateurs-globaux---usin" class="level2">
+<h2 class="anchored" data-anchor-id="indicateurs-globaux---usin">4.2. Indicateurs globaux - USIN</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div id="xnmcwfbbfa" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#xnmcwfbbfa table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#xnmcwfbbfa thead, #xnmcwfbbfa tbody, #xnmcwfbbfa tfoot, #xnmcwfbbfa tr, #xnmcwfbbfa td, #xnmcwfbbfa th {
+  border-style: none;
+}
+
+#xnmcwfbbfa p {
+  margin: 0;
+  padding: 0;
+}
+
+#xnmcwfbbfa .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 14px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 80%;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#xnmcwfbbfa .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#xnmcwfbbfa .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#xnmcwfbbfa .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#xnmcwfbbfa .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#xnmcwfbbfa .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#xnmcwfbbfa .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#xnmcwfbbfa .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#xnmcwfbbfa .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#xnmcwfbbfa .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#xnmcwfbbfa .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#xnmcwfbbfa .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#xnmcwfbbfa .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#xnmcwfbbfa .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#xnmcwfbbfa .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#xnmcwfbbfa .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#xnmcwfbbfa .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#xnmcwfbbfa .gt_row {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#xnmcwfbbfa .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xnmcwfbbfa .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#xnmcwfbbfa .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#xnmcwfbbfa .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#xnmcwfbbfa .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xnmcwfbbfa .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#xnmcwfbbfa .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#xnmcwfbbfa .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#xnmcwfbbfa .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xnmcwfbbfa .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#xnmcwfbbfa .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#xnmcwfbbfa .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#xnmcwfbbfa .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#xnmcwfbbfa .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#xnmcwfbbfa .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xnmcwfbbfa .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#xnmcwfbbfa .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xnmcwfbbfa .gt_left {
+  text-align: left;
+}
+
+#xnmcwfbbfa .gt_center {
+  text-align: center;
+}
+
+#xnmcwfbbfa .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#xnmcwfbbfa .gt_font_normal {
+  font-weight: normal;
+}
+
+#xnmcwfbbfa .gt_font_bold {
+  font-weight: bold;
+}
+
+#xnmcwfbbfa .gt_font_italic {
+  font-style: italic;
+}
+
+#xnmcwfbbfa .gt_super {
+  font-size: 65%;
+}
+
+#xnmcwfbbfa .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#xnmcwfbbfa .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#xnmcwfbbfa .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#xnmcwfbbfa .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#xnmcwfbbfa .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#xnmcwfbbfa .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#xnmcwfbbfa .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#xnmcwfbbfa .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#xnmcwfbbfa div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-quarto-disable-processing="false" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<th colspan="5" class="gt_heading gt_title gt_font_normal"><strong>Indicateurs globaux - USIN, annee d analyse</strong></th>
+</tr>
+<tr class="gt_heading even">
+<th colspan="5" class="gt_heading gt_subtitle gt_font_normal gt_bottom_border">Admissions, mortalite et jours-patient</th>
+</tr>
+<tr class="gt_col_headings header">
+<th id="admissions" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Admissions totales</th>
+<th id="deaths" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Deces</th>
+<th id="exits_known" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Sorties analysables</th>
+<th id="mortality_pc" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Taux de mortalite (%)</th>
+<th id="total_los" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Total des jours-patient</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_center" headers="admissions">1 541</td>
+<td class="gt_row gt_center" headers="deaths">137</td>
+<td class="gt_row gt_center" headers="exits_known">1 504</td>
+<td class="gt_row gt_center" headers="mortality_pc">9.1</td>
+<td class="gt_row gt_center" headers="total_los">10 157</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="analyses-mensuelles" class="level2">
+<h2 class="anchored" data-anchor-id="analyses-mensuelles">4.3. Analyses mensuelles</h2>
+<section id="graphique-mensuel-des-admissions-et-deces" class="level3">
+<h3 class="anchored" data-anchor-id="graphique-mensuel-des-admissions-et-deces">4.3.1. Graphique mensuel des admissions et deces</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/4_3_monthly_plot_adm_deaths-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="graphique-mensuel---sorties-analysables-et-deces" class="level3">
+<h3 class="anchored" data-anchor-id="graphique-mensuel---sorties-analysables-et-deces">4.3.2. Graphique mensuel - sorties analysables et deces</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/4_3_monthly_plot_exits_deaths-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="graphique-mensuel-du-taux-de-mortalite" class="level3">
+<h3 class="anchored" data-anchor-id="graphique-mensuel-du-taux-de-mortalite">4.3.3. Graphique mensuel du taux de mortalite</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/4_3_monthly_plot_mortality-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="analyses-hebdomadaires" class="level2">
+<h2 class="anchored" data-anchor-id="analyses-hebdomadaires">4.4. Analyses hebdomadaires</h2>
+<section id="graphique-hebdomadaire-des-admissions-et-deces" class="level3">
+<h3 class="anchored" data-anchor-id="graphique-hebdomadaire-des-admissions-et-deces">4.4.1. Graphique hebdomadaire des admissions et deces</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/4_4_plot_weekly_adm_deaths-1.png" class="img-fluid figure-img" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="graphique-hebdomadaire---sorties-analysables-et-deces" class="level3">
+<h3 class="anchored" data-anchor-id="graphique-hebdomadaire---sorties-analysables-et-deces">4.4.2. Graphique hebdomadaire - sorties analysables et deces</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/4_4_plot_weekly_exits_deaths-1.png" class="img-fluid figure-img" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="graphique-hebdomadaire-du-taux-de-mortalite" class="level3">
+<h3 class="anchored" data-anchor-id="graphique-hebdomadaire-du-taux-de-mortalite">4.4.3. Graphique hebdomadaire du taux de mortalite</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/4_4_plot_weekly_mortality-1.png" class="img-fluid figure-img" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="analyses-par-caracteristiques-des-nouveau-nes" class="level2">
+<h2 class="anchored" data-anchor-id="analyses-par-caracteristiques-des-nouveau-nes">4.5. Analyses par caracteristiques des nouveau-nes</h2>
+<section id="sexe-admissions-deces-et-taux-de-mortalite" class="level3">
+<h3 class="anchored" data-anchor-id="sexe-admissions-deces-et-taux-de-mortalite">4.5.1. Sexe – Admissions, Deces et Taux de mortalite</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div id="kgvzfodqrm" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#kgvzfodqrm table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#kgvzfodqrm thead, #kgvzfodqrm tbody, #kgvzfodqrm tfoot, #kgvzfodqrm tr, #kgvzfodqrm td, #kgvzfodqrm th {
+  border-style: none;
+}
+
+#kgvzfodqrm p {
+  margin: 0;
+  padding: 0;
+}
+
+#kgvzfodqrm .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#kgvzfodqrm .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#kgvzfodqrm .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#kgvzfodqrm .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#kgvzfodqrm .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#kgvzfodqrm .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#kgvzfodqrm .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#kgvzfodqrm .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#kgvzfodqrm .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#kgvzfodqrm .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#kgvzfodqrm .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#kgvzfodqrm .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#kgvzfodqrm .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#kgvzfodqrm .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#kgvzfodqrm .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#kgvzfodqrm .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#kgvzfodqrm .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#kgvzfodqrm .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#kgvzfodqrm .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kgvzfodqrm .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#kgvzfodqrm .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#kgvzfodqrm .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#kgvzfodqrm .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kgvzfodqrm .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#kgvzfodqrm .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#kgvzfodqrm .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#kgvzfodqrm .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kgvzfodqrm .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#kgvzfodqrm .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#kgvzfodqrm .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#kgvzfodqrm .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#kgvzfodqrm .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#kgvzfodqrm .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kgvzfodqrm .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#kgvzfodqrm .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kgvzfodqrm .gt_left {
+  text-align: left;
+}
+
+#kgvzfodqrm .gt_center {
+  text-align: center;
+}
+
+#kgvzfodqrm .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#kgvzfodqrm .gt_font_normal {
+  font-weight: normal;
+}
+
+#kgvzfodqrm .gt_font_bold {
+  font-weight: bold;
+}
+
+#kgvzfodqrm .gt_font_italic {
+  font-style: italic;
+}
+
+#kgvzfodqrm .gt_super {
+  font-size: 65%;
+}
+
+#kgvzfodqrm .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#kgvzfodqrm .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#kgvzfodqrm .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#kgvzfodqrm .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#kgvzfodqrm .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#kgvzfodqrm .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#kgvzfodqrm .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#kgvzfodqrm .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#kgvzfodqrm div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-quarto-disable-processing="false" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<th colspan="5" class="gt_heading gt_title gt_font_normal gt_bottom_border"><strong>Admissions, Deces et Taux de mortalite selon le sexe</strong></th>
+</tr>
+<tr class="gt_col_headings even">
+<th id="sexe_final" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Sexe</th>
+<th id="admissions" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Admissions</th>
+<th id="deaths" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Deces</th>
+<th id="exits_known" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Sorties analysables</th>
+<th id="mortality_pc" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Taux de mortalite (%)</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_center" headers="sexe_final">Feminin</td>
+<td class="gt_row gt_center" headers="admissions">661</td>
+<td class="gt_row gt_center" headers="deaths">60</td>
+<td class="gt_row gt_center" headers="exits_known">642</td>
+<td class="gt_row gt_center" headers="mortality_pc">9.3</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_center" headers="sexe_final">Masculin</td>
+<td class="gt_row gt_center" headers="admissions">880</td>
+<td class="gt_row gt_center" headers="deaths">77</td>
+<td class="gt_row gt_center" headers="exits_known">862</td>
+<td class="gt_row gt_center" headers="mortality_pc">8.9</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/4_5_sex_plot-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="categories-de-poids-de-naissance-oms" class="level3">
+<h3 class="anchored" data-anchor-id="categories-de-poids-de-naissance-oms">4.5.2. Categories de poids de naissance (OMS)</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div id="pebfxkwosv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#pebfxkwosv table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#pebfxkwosv thead, #pebfxkwosv tbody, #pebfxkwosv tfoot, #pebfxkwosv tr, #pebfxkwosv td, #pebfxkwosv th {
+  border-style: none;
+}
+
+#pebfxkwosv p {
+  margin: 0;
+  padding: 0;
+}
+
+#pebfxkwosv .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#pebfxkwosv .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#pebfxkwosv .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#pebfxkwosv .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#pebfxkwosv .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#pebfxkwosv .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#pebfxkwosv .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#pebfxkwosv .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#pebfxkwosv .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#pebfxkwosv .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#pebfxkwosv .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#pebfxkwosv .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#pebfxkwosv .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#pebfxkwosv .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#pebfxkwosv .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#pebfxkwosv .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#pebfxkwosv .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#pebfxkwosv .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#pebfxkwosv .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pebfxkwosv .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#pebfxkwosv .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#pebfxkwosv .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#pebfxkwosv .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pebfxkwosv .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#pebfxkwosv .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#pebfxkwosv .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#pebfxkwosv .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pebfxkwosv .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#pebfxkwosv .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#pebfxkwosv .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#pebfxkwosv .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#pebfxkwosv .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#pebfxkwosv .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pebfxkwosv .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#pebfxkwosv .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pebfxkwosv .gt_left {
+  text-align: left;
+}
+
+#pebfxkwosv .gt_center {
+  text-align: center;
+}
+
+#pebfxkwosv .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#pebfxkwosv .gt_font_normal {
+  font-weight: normal;
+}
+
+#pebfxkwosv .gt_font_bold {
+  font-weight: bold;
+}
+
+#pebfxkwosv .gt_font_italic {
+  font-style: italic;
+}
+
+#pebfxkwosv .gt_super {
+  font-size: 65%;
+}
+
+#pebfxkwosv .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#pebfxkwosv .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#pebfxkwosv .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#pebfxkwosv .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#pebfxkwosv .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#pebfxkwosv .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#pebfxkwosv .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#pebfxkwosv .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#pebfxkwosv div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-quarto-disable-processing="false" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<th colspan="5" class="gt_heading gt_title gt_font_normal gt_bottom_border"><strong>Mortalite selon la categorie de poids de naissance</strong></th>
+</tr>
+<tr class="gt_col_headings even">
+<th id="poids_cat" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Categorie de poids</th>
+<th id="admissions" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Admissions</th>
+<th id="deaths" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Deces</th>
+<th id="exits_known" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Sorties analysables</th>
+<th id="mortality_pc" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Taux de mortalite (%)</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_center" headers="poids_cat">ELBW (&lt;1000g)</td>
+<td class="gt_row gt_center" headers="admissions">40</td>
+<td class="gt_row gt_center" headers="deaths">28</td>
+<td class="gt_row gt_center" headers="exits_known">36</td>
+<td class="gt_row gt_center" headers="mortality_pc">77.8</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_center" headers="poids_cat">LBW (1500-2499g)</td>
+<td class="gt_row gt_center" headers="admissions">408</td>
+<td class="gt_row gt_center" headers="deaths">27</td>
+<td class="gt_row gt_center" headers="exits_known">402</td>
+<td class="gt_row gt_center" headers="mortality_pc">6.7</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_center" headers="poids_cat">Poids normal (&gt;=2500g)</td>
+<td class="gt_row gt_center" headers="admissions">968</td>
+<td class="gt_row gt_center" headers="deaths">46</td>
+<td class="gt_row gt_center" headers="exits_known">952</td>
+<td class="gt_row gt_center" headers="mortality_pc">4.8</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_center" headers="poids_cat">VLBW (1000-1499g)</td>
+<td class="gt_row gt_center" headers="admissions">125</td>
+<td class="gt_row gt_center" headers="deaths">36</td>
+<td class="gt_row gt_center" headers="exits_known">114</td>
+<td class="gt_row gt_center" headers="mortality_pc">31.6</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/4_5_weight_plot-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="analyse-croisée-sexe-poids" class="level3">
+<h3 class="anchored" data-anchor-id="analyse-croisée-sexe-poids">4.5.3. Analyse croisée : Sexe × Poids</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/4_5_cross_sex_weight-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="distribution-du-los-length-of-stay" class="level3">
+<h3 class="anchored" data-anchor-id="distribution-du-los-length-of-stay">4.5.4. Distribution du LOS (Length of Stay)</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/4_5_los_distribution-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="heatmap-admissions-semaine-categorie-de-poids" class="level3">
+<h3 class="anchored" data-anchor-id="heatmap-admissions-semaine-categorie-de-poids">4.5.5. Heatmap Admissions × Semaine × Categorie de poids</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/4_5_heatmap_weight_week-1.png" class="img-fluid figure-img" width="1056"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+</section>
+<section id="analyse-des-cas-confirmes-bcc" class="level1">
+<h1>5. Analyse des cas confirmes BCC</h1>
+<section id="nombre-total-de-cas-confirmes-bcc" class="level2">
+<h2 class="anchored" data-anchor-id="nombre-total-de-cas-confirmes-bcc">5.1. Nombre total de cas confirmes BCC</h2>
+<div class="cell">
+<div class="cell-output-display">
+<div id="wberxuxwkx" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#wberxuxwkx table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#wberxuxwkx thead, #wberxuxwkx tbody, #wberxuxwkx tfoot, #wberxuxwkx tr, #wberxuxwkx td, #wberxuxwkx th {
+  border-style: none;
+}
+
+#wberxuxwkx p {
+  margin: 0;
+  padding: 0;
+}
+
+#wberxuxwkx .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 14px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 40%;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#wberxuxwkx .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#wberxuxwkx .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#wberxuxwkx .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#wberxuxwkx .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#wberxuxwkx .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#wberxuxwkx .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#wberxuxwkx .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#wberxuxwkx .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#wberxuxwkx .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#wberxuxwkx .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#wberxuxwkx .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#wberxuxwkx .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#wberxuxwkx .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#wberxuxwkx .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#wberxuxwkx .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#wberxuxwkx .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#wberxuxwkx .gt_row {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#wberxuxwkx .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#wberxuxwkx .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#wberxuxwkx .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#wberxuxwkx .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#wberxuxwkx .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#wberxuxwkx .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#wberxuxwkx .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#wberxuxwkx .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#wberxuxwkx .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#wberxuxwkx .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#wberxuxwkx .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#wberxuxwkx .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#wberxuxwkx .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#wberxuxwkx .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#wberxuxwkx .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#wberxuxwkx .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#wberxuxwkx .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#wberxuxwkx .gt_left {
+  text-align: left;
+}
+
+#wberxuxwkx .gt_center {
+  text-align: center;
+}
+
+#wberxuxwkx .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#wberxuxwkx .gt_font_normal {
+  font-weight: normal;
+}
+
+#wberxuxwkx .gt_font_bold {
+  font-weight: bold;
+}
+
+#wberxuxwkx .gt_font_italic {
+  font-style: italic;
+}
+
+#wberxuxwkx .gt_super {
+  font-size: 65%;
+}
+
+#wberxuxwkx .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#wberxuxwkx .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#wberxuxwkx .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#wberxuxwkx .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#wberxuxwkx .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#wberxuxwkx .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#wberxuxwkx .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#wberxuxwkx .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#wberxuxwkx div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-quarto-disable-processing="false" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<th class="gt_heading gt_title gt_font_normal gt_bottom_border"><strong>Cas confirmes BCC (n total)</strong></th>
+</tr>
+<tr class="gt_col_headings even">
+<th id="Nombre-total-de-cas-confirmes-BCC" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Nombre total de cas confirmes BCC</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_center" headers="Nombre total de cas confirmes BCC">14</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="caracteristiques-demographiques-des-cas-bcc" class="level2">
+<h2 class="anchored" data-anchor-id="caracteristiques-demographiques-des-cas-bcc">5.2. Caracteristiques demographiques des cas BCC</h2>
+<section id="repartition-par-sexe" class="level3">
+<h3 class="anchored" data-anchor-id="repartition-par-sexe">5.2.1. Repartition par sexe</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/5_sex_distribution-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="repartition-par-categorie-de-poids" class="level3">
+<h3 class="anchored" data-anchor-id="repartition-par-categorie-de-poids">5.2.2. Repartition par categorie de poids</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/5_weight_distribution-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="distribution-temporelle-courbe-epidemiologique" class="level2">
+<h2 class="anchored" data-anchor-id="distribution-temporelle-courbe-epidemiologique">5.3. Distribution temporelle (courbe epidemiologique)</h2>
+<section id="courbe-épidémique-quotidienne" class="level3">
+<h3 class="anchored" data-anchor-id="courbe-épidémique-quotidienne">5.3.1. Courbe épidémique quotidienne</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/5_3_epi_curve_daily-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="courbe-épidémique-hebdomadaire" class="level3">
+<h3 class="anchored" data-anchor-id="courbe-épidémique-hebdomadaire">5.3.2. Courbe épidémique hebdomadaire</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/5_3_epi_curve_weekly-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copié");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copié");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
